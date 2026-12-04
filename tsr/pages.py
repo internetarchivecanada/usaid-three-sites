@@ -56,7 +56,7 @@ class Pages:
         links = "".join('<a href="%s"%s>%s</a>' % (e(h), ' aria-current="page"' if k == cur else "", l) for k, l, h in nav)
         return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
                 '<title>%s</title><meta name="description" content="%s">%s<style>%s</style>%s</head><body>'
-                '%s<a class="skip" href="#main">Skip to main content</a>'
+                '<a class="skip" href="#main">Skip to main content</a>%s'
                 '<header class="top"><div class="in"><a href="https://archive.org/"><img src="%s_archive/internet-archive.png" alt="Internet Archive"></a>'
                 '<a class="name" href="%s">%s</a><nav aria-label="This site">%s</nav></div></header>'
                 '<main id="main" class="%s" data-pagefind-ignore>%s</main>%s</body></html>') % (
@@ -153,7 +153,7 @@ class Pages:
                 rows.append('<tr><td><a href="%s">%s</a><div class="t">%s</div></td><td class="u">%s</td><td>%s</td><td><a href="%s">Wayback</a></td></tr>' % (
                     e(S.page_href(ed, r)), e(S.page_href(ed, r)[len(S.base):] or "(home page)"), e(r.get("title", "")[:140]), e(r["url"]), e(day(r["ts"])), e(S.wayback(r["url"], r["ts"]))))
             body.append('<h2 id="pages-%s">Pages%s <span class="t">%s</span></h2><div class="tw" role="region" aria-label="Pages%s" tabindex="0"><table><thead><tr><th>In this copy</th><th>Original address</th>'
-                        '<th>Captured</th><th></th></tr></thead><tbody>%s</tbody></table></div>' % (ed_name, (": " + ed["label"]) if ed["label"] else "", "{:,}".format(len(recs)), (" of " + ed["label"]) if ed["label"] else "", "".join(rows)))
+                        '<th>Captured</th><th>Copy</th></tr></thead><tbody>%s</tbody></table></div>' % (ed_name, (": " + ed["label"]) if ed["label"] else "", "{:,}".format(len(recs)), (" of " + ed["label"]) if ed["label"] else "", "".join(rows)))
         docs = sorted([(p, r) for p, r in man["files"].items() if r.get("doc")], key=lambda x: x[1]["url"].lower())
         nav.append('<a href="#documents">Documents (%s)</a>' % "{:,}".format(len(docs)))
         rows = []
@@ -161,7 +161,7 @@ class Pages:
             note = "" if r["asked"] == r["ts"] else " (another capture was served)"
             rows.append('<tr><td><a href="%s%s">%s</a></td><td class="u">%s</td><td>%s%s</td><td class="n">%s</td><td><a href="%s">Wayback</a></td></tr>' % (
                 S.base, e(p), e(os.path.basename(p)), e(r["url"]), e(day(r["ts"])), note, e(size(r["bytes"])), e(S.wayback(r["url"], r["ts"]))))
-        body.append('<h2 id="documents">Documents <span class="t">%s</span></h2><div class="tw" role="region" aria-label="Documents" tabindex="0"><table><thead><tr><th>In this copy</th><th>Original address</th><th>Captured</th><th>Size</th><th></th></tr></thead>'
+        body.append('<h2 id="documents">Documents <span class="t">%s</span></h2><div class="tw" role="region" aria-label="Documents" tabindex="0"><table><thead><tr><th>In this copy</th><th>Original address</th><th>Captured</th><th>Size</th><th>Copy</th></tr></thead>'
                     '<tbody>%s</tbody></table></div>' % ("{:,}".format(len(docs)), "".join(rows)))
         # not held
         rows = []
@@ -170,7 +170,7 @@ class Pages:
         nav.append('<a href="#missing">Not in this copy (%s)</a>' % "{:,}".format(len(rows)))
         body.append('<h2 id="missing">Not in this copy <span class="t">%s</span></h2><p>Addresses that pages in this copy link to or use, for which the Wayback Machine has no good copy. '
                     'In the pages they point to the Wayback Machine, which may or may not have something at that address. "Pages" is how many pages of this copy link to the address.</p>'
-                    '<div class="tw" role="region" aria-label="Addresses not in this copy" tabindex="0"><table><thead><tr><th>Original address</th><th>Why not</th><th>Pages</th><th></th></tr></thead><tbody>%s</tbody></table></div>' % (
+                    '<div class="tw" role="region" aria-label="Addresses not in this copy" tabindex="0"><table><thead><tr><th>Original address</th><th>Why not</th><th>Pages</th><th>Copy</th></tr></thead><tbody>%s</tbody></table></div>' % (
                         "{:,}".format(len(rows)), "".join(rows)))
         body.insert(1, '<p>%s</p>' % " &middot; ".join(nav))
         return self.frame("Files in this archive | %s" % c["title"], "".join(body), "Every page and document in the rebuilt %s, with original addresses and Wayback Machine copies." % c["name"], "files", wide=True)
