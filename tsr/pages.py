@@ -173,15 +173,34 @@ class Pages:
                     '<tbody>%s</tbody></table></div>' % ("{:,}".format(len(docs)), "".join(rows)))
         # not held
         rows = []
-        for item in self.not_held(n):
+        self.nh = self.not_held(n)
+        long_list = bool(c.get("strict_pages"))          # the larger sites: this list gets a page of its own and a file with every row
+        for item in ([] if long_list else self.nh):
             rows.append('<tr><td class="u">%s</td><td>%s</td><td>%s</td><td><a href="%s">Wayback</a></td></tr>' % (e(item["url"]), e(item["why"]), item["count"], e(S.wayback(item["url"]))))
-        nav.append('<a href="#missing">Not in this copy (%s)</a>' % "{:,}".format(len(rows)))
-        body.append('<h2 id="missing">Not in this copy <span class="t">%s</span></h2><p>Addresses that pages in this copy link to or use, for which the Wayback Machine has no good copy. '
+        nav.append('<a href="#missing">Not in this copy (%s)</a>' % "{:,}".format(len(self.nh)))
+        if long_list:
+            body.append('<h2 id="missing">Not in this copy <span class="t">%s</span></h2><p>Addresses that pages in this copy link to or use, for which the Wayback Machine has no good copy, '
+                        'are on <a href="%s_archive/files/not-in-this-copy/">a list of their own</a>.</p>' % ("{:,}".format(len(self.nh)), S.base))
+        else:
+            body.append('<h2 id="missing">Not in this copy <span class="t">%s</span></h2><p>Addresses that pages in this copy link to or use, for which the Wayback Machine has no good copy. '
                     'In the pages they point to the Wayback Machine, which may or may not have something at that address. "Pages" is how many pages of this copy link to the address.</p>'
                     '<div class="tw" role="region" aria-label="Addresses not in this copy" tabindex="0"><table><thead><tr><th>Original address</th><th>Why not</th><th>Pages</th><th>Copy</th></tr></thead><tbody>%s</tbody></table></div>' % (
                         "{:,}".format(len(rows)), "".join(rows)))
         body.insert(1, '<p>%s</p>' % " &middot; ".join(nav))
         return self.frame("Files in this archive | %s" % c["title"], "".join(body), "Every page and document in the rebuilt %s, with original addresses and Wayback Machine copies." % c["name"], "files", wide=True)
+
+    def not_in_copy(self):
+        """the larger sites: the addresses not held, the most linked first, and all of them in a file to download"""
+        S, c = self.S, self.cfg
+        top = self.nh[:2000]
+        rows = "".join('<tr><td class="u">%s</td><td>%s</td><td>%s</td><td><a href="%s">Wayback</a></td></tr>' % (e(i["url"]), e(i["why"]), i["count"], e(S.wayback(i["url"]))) for i in top)
+        body = ('<h1>Not in this copy</h1><p>Addresses that pages in this copy link to or use, for which the Wayback Machine has no good copy: %s in all. In the pages they point to the Wayback Machine, '
+                'which may or may not have something at that address. "Pages" is how many pages of this copy link to the address. Many are filtered lists and search results, which the site made for each visitor.</p>'
+                '<p>%s <a href="%s_archive/files/not-in-this-copy/all.tsv">Download the whole list</a> (tab-separated text). <a href="%s_archive/files/">Back to the list of files</a>.</p>'
+                '<div class="tw" role="region" aria-label="Addresses not in this copy" tabindex="0"><table><thead><tr><th>Original address</th><th>Why not</th><th>Pages</th><th>Copy</th></tr></thead><tbody>%s</tbody></table></div>') % (
+                    "{:,}".format(len(self.nh)), ("This page shows the %s linked from the most pages." % "{:,}".format(len(top))) if len(self.nh) > len(top) else "", S.base, S.base, rows)
+        tsv = "original address\twhy not\tpages linking to it\n" + "".join("%s\t%s\t%d\n" % (i["url"].replace("\t", " "), i["why"], i["count"]) for i in self.nh)
+        return self.frame("Not in this copy | %s" % c["title"], body, "Addresses the rebuilt %s links to that the Wayback Machine has no good copy of." % c["name"], "files", wide=True), tsv
 
     def not_held(self, n):
         S = self.S
@@ -340,6 +359,12 @@ def generate(S, nxt):
     write(os.path.join(a, "about", "index.html"), P.about(n))
     write(os.path.join(a, "files", "index.html"), P.files(n))
     write(os.path.join(a, "files", "other", "index.html"), P.other_files())
+    more_urls = []
+    if S.cfg.get("strict_pages"):
+        page, tsv = P.not_in_copy()
+        write(os.path.join(a, "files", "not-in-this-copy", "index.html"), page)
+        write(os.path.join(a, "files", "not-in-this-copy", "all.tsv"), tsv)
+        more_urls.append(S.base + "_archive/files/not-in-this-copy/")
     write(os.path.join(a, "search", "index.html"), P.search(n))
     write(os.path.join(a, "sitemap", "index.html"), P.sitemap_html())
     write(os.path.join(nxt, "404.html"), P.notfound())
@@ -347,7 +372,7 @@ def generate(S, nxt):
     extra_urls = []
     if hook:
         extra_urls = hook(S, P, nxt) or []
-    urls = [S.base, S.base + "_archive/about/", S.base + "_archive/files/", S.base + "_archive/files/other/", S.base + "_archive/search/", S.base + "_archive/sitemap/"] + extra_urls
+    urls = [S.base, S.base + "_archive/about/", S.base + "_archive/files/", S.base + "_archive/files/other/", S.base + "_archive/search/", S.base + "_archive/sitemap/"] + extra_urls + more_urls
     for ed_name, ed in S.editions.items():
         for r in S.man["pages"].values():
             if r["edition"] == ed_name:

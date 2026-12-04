@@ -23,7 +23,7 @@ DROP_LINK_REL = {"canonical", "shortlink", "alternate", "editURI", "wlwmanifest"
 # archive copy: they are left out, and the policy below stops a page from fetching anything from any other company.
 DROP_MORE = re.compile(r"google_tag|googletagmanager|/gtm[.\-]|/gtag[.\-]|gdpr_compliance|eu_cookie_compliance|cookie-?(consent|notice|law|bar|banner)|crazyegg|chimpstatic|"
                        r"mailchimp|mc4wp|gtranslate|matomo|piwik|addtoany|add-to-any|shareaholic|disqus|cdn-cgi/|monsterinsights|google-site-kit|pubdlcnt|statcounter|"
-                       r"newrelic|nr-data|hs-scripts|hubspot|siteimprove|silktide|userway|pardot|bugherd", re.I)
+                       r"newrelic|nr-data|hs-scripts|hubspot|siteimprove|silktide|userway|pardot|bugherd|/extlink/", re.I)   # extlink: Drupal's "this link leaves the site" icons
 DROP_MORE_INLINE = re.compile(r"crazyegg|chimpstatic|list-manage\.com|gtranslate|_paq\.push|shareaholic|a2a_config|NREUM|newrelic|_hsq|hbspt|GoogleAnalyticsObject|dataLayer\.push", re.I)
 CSP = ("default-src 'self' data: blob: https://web.archive.org; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://apollo.archive.org; "
        "style-src 'self' 'unsafe-inline' https://web.archive.org; img-src 'self' data: blob: https://web.archive.org https://apollo.archive.org; "
@@ -55,6 +55,7 @@ CSS = """
 #tsr-foot .in{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
 #tsr-foot p{margin:0;color:#eceef2}
 #tsr-foot img{width:34px;height:34px;display:block}
+#tsr-banner svg,#tsr-foot svg{display:none}
 """
 
 
