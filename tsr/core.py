@@ -35,7 +35,11 @@ def _finals():
     return _final
 
 
-def raw(ts, url, tries=6):
+TRIES = int(os.environ.get("TSR_TRIES", "6"))
+TIMEOUT = int(os.environ.get("TSR_TIMEOUT", "180"))
+
+
+def raw(ts, url, tries=None):
     """(bytes, timestamp of the copy actually served) or (None, None). Kept in CACHE, so asked for once only.
 
     The Wayback Machine sometimes answers a request for one capture with the nearest one it can play, so the
@@ -50,12 +54,12 @@ def raw(ts, url, tries=6):
     if os.path.exists(p + ".miss"):
         return None, None
     wait = 15
-    for i in range(tries):
+    for i in range(tries or TRIES):
         try:
             if not re.match(r"^https?://", url):
                 return None, None        # only web addresses are ever asked for
             req = urllib.request.Request(f"https://web.archive.org/web/{ts}id_/{url}", headers={"User-Agent": UA, "Accept-Encoding": "identity"})
-            with urllib.request.urlopen(req, timeout=180) as r:
+            with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
                 b = r.read()
                 final = r.geturl()
             if b[:600].find(b"Temporarily Offline") >= 0:
@@ -77,9 +81,18 @@ def raw(ts, url, tries=6):
             m = re.search(r"/web/(\d{14})", final)
             return b, (m.group(1) if m else ts)
         except urllib.error.HTTPError as e:
-            if e.code == 404:
+            if e.code in (404, 301, 302, 303, 307, 308, 403, 451):
+                # no copy to play, a chain of redirects that never ends, or a capture that may not be shown: asking again will not help
                 os.makedirs(os.path.dirname(p), exist_ok=True)
-                open(p + ".miss", "w").write("404")
+                open(p + ".miss", "w").write(str(e.code))
+                time.sleep(PAUSE)
+                return None, None
+            m = re.search(r"/web/(\d{14})", e.geturl() or "")
+            if m and m.group(1) != ts[:14]:
+                # the capture asked for cannot be played and the Wayback Machine went to another one, which is itself an
+                # error page the site once gave (a 502, a 401): there is no copy here, and asking again will not help
+                os.makedirs(os.path.dirname(p), exist_ok=True)
+                open(p + ".miss", "w").write("%d via %s" % (e.code, m.group(1)))
                 time.sleep(PAUSE)
                 return None, None
             if e.code == 429:
@@ -173,8 +186,12 @@ JUNK = re.compile(r"(/\.well-known/|'|%27|\"|%22|/(app-)?ads\.txt$|\]\(|%0a|\)/[
 DOC_EXT = re.compile(r"\.(pdf|docx?|xlsx?|pptx?|zip|csv|epub|rtf|mp3|mp4|mov|wmv)$", re.I)
 
 
-def page_ok(b):
-    """'' when b is a real copy of a page, else the reason it is not"""
+def page_ok(b, strict=False):
+    """'' when b is a real copy of a page, else the reason it is not.
+
+    strict (the sites added in December 2026): also refuse a copy cut off at exactly 1 MiB or one that stops before the
+    end of the page, and the sign-in and "access denied" pages some sites answered with in their last days.
+    """
     if b is None:
         return "no playable copy"
     if len(b) < 1500:
@@ -183,7 +200,22 @@ def page_ok(b):
         return "the maintenance notice"
     if STUB.search(b[:3000]) and len(b) < 4000:
         return "a forwarding page"
+    if strict:
+        if len(b) == 1048576:
+            return "cut off at exactly 1 MiB"
+        tail = b[-3000:].lower()
+        if b"</html" not in tail and b"</body" not in tail and not tail.rstrip().endswith(b">"):
+            # land-links.org never closed its pages (they end with a style block and a comment), so a copy that
+            # ends by closing a tag or a comment counts as whole; one that stops in the middle of text does not
+            return "stops before the end of the page"
+        m = re.search(rb"<title[^>]*>(.*?)</title>", b[:20000], re.S | re.I)
+        title = m.group(1).strip().lower() if m else b""
+        if DENIED.search(title):
+            return "an error or sign-in page (%s)" % title.decode("utf-8", "replace")[:60]
     return ""
+
+
+DENIED = re.compile(rb"^(access denied|403 forbidden|401 |404 |page not found|log in\b|user account|just a moment|attention required|site maintenance|502 bad|503 service)", re.I)
 
 
 def doc_ok(b, name=""):
@@ -233,6 +265,17 @@ def text_lines(b):
         if line:
             out.append(line)
     return out
+
+
+YEAR_ONLY = re.compile(r"^(©|\(c\)|copyright)?\s*(19|20)\d\d\.?$", re.I)
+YEAR_IN_NOTICE = re.compile(r"(©|\(c\)|copyright)\s*(19|20)\d\d", re.I)
+
+
+def reads_same(a_lines, b_lines):
+    """do two copies read the same, leaving aside the year in a copyright line (it changed on every page each January)"""
+    def tidy(lines):
+        return [YEAR_IN_NOTICE.sub("(c) YEAR", x) for x in lines if not YEAR_ONLY.match(x)]
+    return tidy(a_lines) == tidy(b_lines)
 
 
 def utc(ts):

@@ -105,8 +105,10 @@ class Pages:
                      "Each page names the capture it comes from and links to it.</p>")
         lines.append("<h2>Dates covered</h2><p>The copies used here were captured from %s to %s. %s</p>" % (day(n["copy_first"]), day(n["copy_last"]), facts["dates"]))
         lines.append("<h2>Which copy of each page you see</h2><p>Each page shows the newest good copy captured on or before January 19, 2025, the day before January 20, 2025. "
-                     "A good copy is a real page: not a forwarding page, an empty file or USAID's notice. %s "
+                     "%s %s "
                      "%s</p>" % (
+                         "A good copy is a real page: not a forwarding page, an empty file, an error page or a copy cut short." if c.get("strict_pages") else
+                         "A good copy is a real page: not a forwarding page, an empty file or USAID's notice.",
                          ("%s %s no good copy from that period, so %s their earliest good copy, captured later, and say%s so." % (pl(n["first_after"], "page"), "has" if n["first_after"] == 1 else "have", "it shows" if n["first_after"] == 1 else "they show", "s" if n["first_after"] == 1 else ""))
                          if n["first_after"] else "Every page has a good copy from that period.",
                          ("For %s the Wayback Machine also holds a later copy whose text reads differently from the one shown%s; the notice at the top of such a page links to it." % (
@@ -118,12 +120,16 @@ class Pages:
         lines.append("<li>%s documents (%s), %s images, and %s style sheets, scripts, fonts and other files that the pages use.</li>" % (
             "{:,}".format(n["docs"]), size(n["doc_bytes"]), "{:,}".format(n["images"]), "{:,}".format(n["other_files"])))
         lines.append("</ul><p>The <a href=\"%s_archive/files/\">Files</a> page lists every page and document with its original address and its Wayback Machine copy. "
-                     "Numbers are from the capture index read on %s and the copies fetched after it.</p>" % (S.base, INDEX_DATE))
+                     "Numbers are from the capture index read on %s and the copies fetched after it.</p>" % (S.base, c.get("index_date", INDEX_DATE)))
         other = ("<p>%s on other websites %s from pages here; %s the Wayback Machine's copy of %s, which may or may not exist.</p>" % (
             pl(len(n["doc_other"]), "document linked"), "is" if len(n["doc_other"]) == 1 else "are", "it opens" if len(n["doc_other"]) == 1 else "they open", "it" if len(n["doc_other"]) == 1 else "them")) if n["doc_other"] else ""
         df = n["doc_fail"]
         common = ("<li>%s could not be held whole%s.</li>" % (pl(len(df), "document"), (" (%s)" % "; ".join("%d %s" % (c, w) for w, c in collections.Counter(v["why"] for v in df.values()).most_common())) if df else "")) if df else "<li>Every document was held whole.</li>"
         common += ("<li>%s and %s that pages ask for were never captured or could not be used; those pages show without them.</li>" % (pl(len(n["img_fail"]), "image"), pl(len(n["css_fail"]), "style sheet")))
+        borrowed = sum(1 for r in S.man["pages"].values() if r.get("styles_from"))
+        if borrowed:
+            common += ("<li><b>Style sheets.</b> %s asked for style sheets that the Wayback Machine never captured. Each is shown with the site's own style sheets from the nearest date "
+                       "that were captured, and its notice says so; its layout may differ a little from the original.</li>" % pl(borrowed, "page copy").replace("copys", "copies"))
         common += ('<li>Addresses that pages link to but that the Wayback Machine never saved are listed under "Not in this copy" on the <a href="%s_archive/files/#missing">Files</a> page.</li>' % S.base)
         lines.append("<h2>What is missing or cut short</h2><ul>%s%s</ul>%s" % (facts["missing"], common, other))
         lines.append("<h2>What changed in the last days</h2>%s" % facts["changes"])
@@ -136,7 +142,7 @@ class Pages:
                      "It is a Wayback Machine Labs experiment and is not affiliated with USAID.</p>")
         lines.append("<h2>Web archives are welcome</h2><p>Web archives are welcome to capture this site. If your crawler has trouble capturing it, contact "
                      "<a href=\"mailto:info@archive.org\">info@archive.org</a>.</p>")
-        if A11Y:
+        if A11Y and c.get("a11y", True):
             lines.append("<h2>Accessibility</h2><p>%s</p>" % A11Y)
         lines.append("<h2>Feedback</h2><p>Feedback? <a href=\"mailto:info@archive.org?subject=%s\">Email us</a>. This page was last updated %s.</p>" % (quote(c["title"]), e(UPDATED)))
         return self.frame("About this archive | %s" % c["title"], "".join(lines), "How %s was rebuilt from Wayback Machine copies, what it holds and what is missing." % c["name"], "about")
@@ -317,7 +323,13 @@ def f_workwithusaid(S, n):
               "so menus, filters, sign-in and forms do not work. The frequently asked questions page is written out from the 614 questions and answers saved inside the January 31, 2025 capture of that page.")
 
 
-FACTS = {"prosperafrica": f_prosperafrica, "childreninadversity": f_childreninadversity, "workwithusaid": f_workwithusaid}
+def f_from_config(S, n):
+    """the sites added in December 2026 keep what was observed about them in facts.py"""
+    from .facts import FACTS as F
+    return F[S.key](S, n)
+
+
+FACTS = collections.defaultdict(lambda: f_from_config, {"prosperafrica": f_prosperafrica, "childreninadversity": f_childreninadversity, "workwithusaid": f_workwithusaid})
 
 
 def generate(S, nxt):

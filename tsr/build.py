@@ -18,6 +18,20 @@ DROP_SCRIPTS = re.compile(r"googletagmanager|google-analytics|gtag\(|dap\.digita
                           r"facebook\.net|fbq\(|hotjar|clarity\.ms|linkedin\.com/px|platform\.twitter|translate\.google|googleapis\.com/maps|recaptcha|"
                           r"addthis|sharethis|doubleclick", re.I)
 DROP_LINK_REL = {"canonical", "shortlink", "alternate", "editURI", "wlwmanifest", "prev", "next", "dns-prefetch", "preconnect", "pingback", "https://api.w.org/", "profile"}
+# The five sites added in December 2026 kept visitor counting, sharing, cookie-notice and newsletter pop-up scripts among their
+# own files (Drupal's google_tag module, for one, which then fetches a dozen outside scripts). None of them belongs in an
+# archive copy: they are left out, and the policy below stops a page from fetching anything from any other company.
+DROP_MORE = re.compile(r"google_tag|googletagmanager|/gtm[.\-]|/gtag[.\-]|gdpr_compliance|eu_cookie_compliance|cookie-?(consent|notice|law|bar|banner)|crazyegg|chimpstatic|"
+                       r"mailchimp|mc4wp|gtranslate|matomo|piwik|addtoany|add-to-any|shareaholic|disqus|cdn-cgi/|monsterinsights|google-site-kit|pubdlcnt|statcounter|"
+                       r"newrelic|nr-data|hs-scripts|hubspot|siteimprove|silktide|userway|pardot|bugherd", re.I)
+DROP_MORE_INLINE = re.compile(r"crazyegg|chimpstatic|list-manage\.com|gtranslate|_paq\.push|shareaholic|a2a_config|NREUM|newrelic|_hsq|hbspt|GoogleAnalyticsObject|dataLayer\.push", re.I)
+CSP = ("default-src 'self' data: blob: https://web.archive.org; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://apollo.archive.org; "
+       "style-src 'self' 'unsafe-inline' https://web.archive.org; img-src 'self' data: blob: https://web.archive.org https://apollo.archive.org; "
+       "media-src 'self' data: blob: https://web.archive.org; font-src 'self' data:; connect-src 'self' https://apollo.archive.org; "
+       "frame-src 'self' https://web.archive.org; form-action 'self'; base-uri 'self'")
+LINKTAG = re.compile(rb"<link\b[^>]*>", re.I)
+AGGR = re.compile(r"/files/css/css_[^/]+\.css$", re.I)        # Drupal's combined style sheets
+TRACKING = re.compile(r"^(utm_\w+|fbclid|gclid|hootpostid|mc_cid|mc_eid|_ga|_hsenc|_hsmi|share|ref|source|cid)$")      # query parts that only say where a visitor came from
 CSSURL = re.compile(r"""url\(\s*['"]?([^'")]+?)['"]?\s*\)""")
 CSSIMPORT = re.compile(r"""(@import\s+)(['"])([^'"]+)\2""")
 A11Y = ("The pages we wrote (About, Files, Search, Sitemap and the lists built by us) meet WCAG 2.2 Level AA accessibility, checked December 3, 2026 by automated tests and manual review. "
@@ -57,6 +71,11 @@ class Site:
         self.public = os.environ.get("TSR_PUBLIC") or os.path.join(DATA, key, "public")
         self.dir = os.path.join(DATA, key)
         self.man = json.load(open(os.path.join(self.dir, "manifest.json")))
+        self.old_home = None
+        if self.cfg.get("home"):
+            # the bare address only forwarded to the home page (resiliencelinks.org -> /home): the copy of that page is the
+            # front page here, and the older page once captured at the bare address is left out (the About page says so)
+            self.old_home = self.man["pages"].pop("main|" + self.cfg["editions"][0]["keyroot"] + "/", None)
         self.refs = self.man["refs"]
         self.editions = {ed["name"]: ed for ed in self.cfg["editions"]}
         self.cut = max(ed["cut"] for ed in self.cfg["editions"])
@@ -65,7 +84,43 @@ class Site:
         for rec in self.man["pages"].values():
             self.held[rec["edition"]][norm(rec["url"])] = rec
         self.missing = {}                                  # norm address -> dict(url, from=set of pages)
+        self.donors = None
+        self.keepq = re.compile(self.cfg["keep_query"]) if self.cfg.get("keep_query") else None
+        self.search_path = re.compile(self.cfg["search_path"], re.I) if self.cfg.get("search_path") else None
+        self.search_inputs = tuple(self.cfg.get("search_inputs", ("s",)))
         self.idx_norm = None
+
+    # ---------------------------------------------------------------- combined style sheets that were never captured
+    def css_links(self, b, url):
+        """the combined style sheets (Drupal's css_<name>.css files) a page asks for: [(address, media)]"""
+        out = []
+        for m in LINKTAG.finditer(b[:600000]):
+            t = m.group(0).decode("utf-8", "replace")
+            if "stylesheet" not in t.lower():
+                continue
+            h = re.search(r"""href=["']([^"']+)""", t)
+            if not h:
+                continue
+            u = urljoin(url, html.unescape(h.group(1)))
+            if self.is_own(host_of(u)) and AGGR.search(urlsplit(u).path):
+                md = re.search(r"""media=["']([^"']+)""", t)
+                out.append((u, md.group(1) if md else "all"))
+        return out
+
+    def css_donor(self, ts):
+        """the combined style sheets of the page copy nearest in time whose own are all held: (its capture time, [(path, media)])"""
+        if self.donors is None:
+            self.donors = []
+            for rec in self.man["pages"].values():
+                b = open(os.path.join(self.dir, "raw", "pages", rec["edition"], rec["path"]), "rb").read()
+                links = self.css_links(b, rec["url"])
+                if links and all(self.refs.get(norm(u)) for u, _ in links):
+                    self.donors.append((rec["ts"], [(self.refs[norm(u)], md) for u, md in links]))
+            self.donors.sort()
+        if not self.donors:
+            return None
+        day = lambda t: time.mktime(time.strptime(t[:8], "%Y%m%d")) / 86400
+        return min(self.donors, key=lambda d: abs(day(d[0]) - day(ts)))
 
     # ---------------------------------------------------------------- addresses
     def is_own(self, host):
@@ -106,8 +161,22 @@ class Site:
             return self.base + p + frag
         if not self.is_own(h):
             return self.wayback(full) + frag
-        if re.search(r"[?&]s=", sp.query):
+        if re.search(r"[?&]s=", sp.query) or (self.search_path and self.search_path.match(sp.path)):
             return self.base + "_archive/search/"
+        if self.keepq and sp.query and self.keepq.match("&".join(sorted(p.lower() for p in sp.query.split("&") if p))):
+            # a numbered list page ("?page=3"): only the copy of that very page will do, never the first page in its place
+            rec = self.held[ed["name"]].get(n)
+            if rec is not None:
+                return self.page_href(ed, rec) + frag
+            self.missing.setdefault(n, dict(url=full, pages=set()))["pages"].add(page_key or "")
+            return self.wayback(full) + frag
+        if self.cfg.get("strict_pages") and sp.query and self.held[ed["name"]].get(n) is None:
+            names = [p.split("=")[0].lower() for p in sp.query.split("&") if p]
+            if any(not TRACKING.match(x) for x in names):
+                # a filtered list, a sorted list or a search result: the first page of the unfiltered list is not the same
+                # thing, so this goes to the Wayback Machine, which may or may not have a copy
+                self.missing.setdefault(n, dict(url=full, pages=set()))["pages"].add(page_key or "")
+                return self.wayback(full) + frag
         ed2, rec = self.lookup_page(ed, n)
         if rec is not None:
             return self.page_href(ed2, rec) + frag
@@ -133,6 +202,8 @@ class Site:
         if lc:
             parts.append('<p>A later copy captured %s %s; <a href="%s">view that copy in the Wayback Machine</a>.</p>' % (
                 e(utc(lc["ts"])), "reads differently" if lc["differs"] else "reads the same", e(self.wayback(rec["url"], lc["ts"]))))
+        if rec.get("styles_from"):
+            parts.append("<p>The style sheets this copy asked for were never captured, so it is shown with the site's style sheets as captured %s; its layout may differ a little from the original.</p>" % e(day(rec["styles_from"])))
         from .wwu import page_note
         extra = page_note(self, ed, rec)
         if extra:
@@ -163,6 +234,8 @@ class Site:
 
     def ended_text(self):
         ts, what = self.cfg["ended"]
+        if self.cfg.get("ended_text"):
+            return self.cfg["ended_text"]
         if self.key == "workwithusaid":
             return "The Wayback Machine's last capture of a page on this site is from %s; it holds no notice or error page after that." % utc("20250203121256")
         return "From %s the Wayback Machine holds, at this site's home page, only a notice from USAID saying the site is undergoing maintenance." % utc(ts)
@@ -177,9 +250,29 @@ class Site:
         for t in soup.find_all("meta"):
             if t.get("charset") or (t.get("http-equiv") or "").lower() in ("content-type", "refresh"):
                 t.decompose()
+        strict = bool(self.cfg.get("strict_pages"))
+        rec.pop("styles_from", None)
+        if strict:
+            mine = [t for t in soup.find_all("link") if "stylesheet" in (t.get("rel") or []) and t.get("href")
+                    and self.is_own(host_of(urljoin(url, t["href"]))) and AGGR.search(urlsplit(urljoin(url, t["href"])).path)]
+            if mine and not all(self.refs.get(norm(urljoin(url, t["href"]))) for t in mine):
+                donor = self.css_donor(rec["ts"])
+                if donor:
+                    for path, media in donor[1]:
+                        tag = soup.new_tag("link", rel="stylesheet", href=self.base + path, media=media)
+                        tag["data-tsr-kept"] = "1"
+                        mine[0].insert_before(tag)
+                    for t in mine:
+                        t.decompose()
+                    rec["styles_from"] = donor[0]
         for t in soup.find_all("link"):
             rel = t.get("rel") or []
-            if any(r in DROP_LINK_REL for r in rel) or DROP_SCRIPTS.search(t.get("href") or ""):
+            href = t.get("href") or ""
+            if any(r in DROP_LINK_REL for r in rel) or DROP_SCRIPTS.search(href):
+                t.decompose()
+            elif strict and "stylesheet" in rel and href and not self.is_own(host_of(urljoin(url, href))) and not self.refs.get(norm(urljoin(url, href))):
+                t.decompose()                # another company's style sheet (web fonts, mostly) that we hold no copy of
+            elif strict and DROP_MORE.search(href) and ("stylesheet" in rel or "preload" in rel):
                 t.decompose()
         for s in soup.find_all("script"):
             if self.cfg["scripts"] == "none":
@@ -188,9 +281,9 @@ class Site:
             sr = s.get("src")
             if sr:
                 n = norm(urljoin(url, sr))
-                if DROP_SCRIPTS.search(sr) or not self.refs.get(n):
+                if DROP_SCRIPTS.search(sr) or (strict and DROP_MORE.search(sr)) or not self.refs.get(n):
                     s.decompose()
-            elif DROP_SCRIPTS.search(s.get_text()) or s.get("type") == "application/ld+json":
+            elif DROP_SCRIPTS.search(s.get_text()) or s.get("type") == "application/ld+json" or (strict and DROP_MORE_INLINE.search(s.get_text()) and s.get("type") != "application/json"):
                 s.decompose()
         for t in soup.find_all("noscript"):
             if t.find("iframe") or DROP_SCRIPTS.search(str(t)):
@@ -201,6 +294,9 @@ class Site:
                 a.string = "Open the embedded content (%s)" % (t.get("title") or "frame")
                 t.replace_with(a)
         for t in soup.find_all(True):
+            if t.get("data-tsr-kept"):
+                del t["data-tsr-kept"]
+                continue
             for a in ("href", "src", "data-src", "data-lazy-src", "data-original", "poster", "action", "data-bg", "data-bg-url"):
                 if t.get(a):
                     t[a] = self.rewrite(t[a], url, ed, pk)
@@ -217,12 +313,17 @@ class Site:
         for st in soup.find_all("style"):
             if st.string:
                 st.string = CSSURL.sub(lambda m: "url(%s)" % self.rewrite(m.group(1), url, ed, pk), st.string)
+        if self.cfg.get("strict_pages"):
+            cf_emails(soup)
         for form in soup.find_all("form"):
-            if form.find("input", attrs={"name": "s"}):
+            box = [i for i in form.find_all("input") if i.get("name") in self.search_inputs and (i.get("type") or "text").lower() in ("text", "search")]
+            if box:
                 form["action"] = self.base + "_archive/search/"
                 form["method"] = "get"
-                for i in form.find_all("input", attrs={"name": "s"}):
+                for i in box:
                     i["name"] = "q"
+                for i in form.find_all("input", attrs={"type": "hidden"}):
+                    i.decompose()
             else:
                 form["action"] = ""
                 form["method"] = "get"
@@ -234,6 +335,8 @@ class Site:
         if soup.head is None:
             soup.html.insert(0, soup.new_tag("head")) if soup.html else None
         if soup.head is not None:
+            if strict:
+                soup.head.insert(0, BeautifulSoup('<meta http-equiv="Content-Security-Policy" content="%s">' % CSP, "html.parser"))
             soup.head.insert(0, BeautifulSoup('<meta charset="utf-8">', "html.parser"))
             soup.head.append(BeautifulSoup(rebuilt_strip.css_tag() + css_tag(), "html.parser"))
         if soup.body:
@@ -251,6 +354,28 @@ class Site:
             r = self.rewrite(html.unescape(u2.replace("\\/", "/")), url, ed, pk)
             return r.replace("/", "\\/") if esc else r
         return pat.sub(fix, out), soup
+
+
+def cf_decode(hexs):
+    """the address Cloudflare hid in a page ("[email protected]"); its script, which we do not keep, did this in the browser"""
+    try:
+        raw = bytes.fromhex(hexs)
+        return bytes(c ^ raw[0] for c in raw[1:]).decode("utf-8")
+    except Exception:
+        return None
+
+
+def cf_emails(soup):
+    for t in soup.find_all(attrs={"data-cfemail": True}):
+        addr = cf_decode(t["data-cfemail"])
+        if addr:
+            t.replace_with(addr)
+    for a in soup.find_all("a", href=True):
+        m = re.search(r"/cdn-cgi/l/email-protection#([0-9a-fA-F]+)", a["href"])
+        if m:
+            addr = cf_decode(m.group(1))
+            if addr:
+                a["href"] = "mailto:" + addr
 
 
 def write(path, text):
@@ -283,7 +408,14 @@ def main(key):
             write(dst, css)
         else:
             shutil.copyfile(src, dst)
-    json.dump(S.man, open(os.path.join(S.dir, "manifest.json"), "w"))
+    if S.cfg.get("home"):
+        hk = "main|" + S.cfg["home"]
+        if hk in S.man["pages"]:
+            shutil.copyfile(os.path.join(nxt, S.man["pages"][hk]["path"]), os.path.join(nxt, "index.html"))
+    if S.old_home is None:
+        json.dump(S.man, open(os.path.join(S.dir, "manifest.json"), "w"))
+    else:           # keep the record of the page left out in the manifest on disk
+        json.dump(dict(S.man, pages=dict(S.man["pages"], **{"main|" + S.cfg["editions"][0]["keyroot"] + "/": S.old_home})), open(os.path.join(S.dir, "manifest.json"), "w"))
     from .pages import generate
     generate(S, nxt)
     subprocess.run([sys.executable, "-m", "pagefind", "--site", nxt, "--exclude-selectors", "#tsr-banner", "--exclude-selectors", "#tsr-foot",

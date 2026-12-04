@@ -1,10 +1,22 @@
 # USAID small sites, rebuilt
 
-Static, read-only rebuilds of three small websites that USAID ran on their own .gov names, made from copies the Wayback
-Machine saved: **workwithusaid.gov**, **prosperafrica.gov** and **childreninadversity.gov**. One code base, three sites.
-Only Wayback Machine material is used (its capture index and its copies, fetched as archived).
+Static, read-only rebuilds of eight websites that USAID ran on their own names, made from copies the Wayback Machine
+saved. One code base, eight sites. Only Wayback Machine material is used (its capture index and its copies, fetched as
+archived).
 
-Each site is served from its own studio service and path: `/workwithusaid/`, `/prosperafrica/`, `/childreninadversity/`.
+| Site | Served at | Added |
+|---|---|---|
+| workwithusaid.gov | `/workwithusaid/` | December 3, 2026 |
+| prosperafrica.gov | `/prosperafrica/` | December 3, 2026 |
+| childreninadversity.gov | `/childreninadversity/` | December 3, 2026 |
+| usaidlearninglab.org (USAID Learning Lab) | `/usaidlearninglab/` | December 4, 2026 |
+| edu-links.org (EducationLinks) | `/edu-links/` | December 4, 2026 |
+| land-links.org (LandLinks) | `/land-links/` | December 4, 2026 |
+| resiliencelinks.org (ResilienceLinks) | `/resiliencelinks/` | December 4, 2026 |
+| urban-links.org (Urban Links) | `/urban-links/` | December 4, 2026 |
+
+Each site is its own studio service of the same name. None has a tile on the Wayback Machine Labs page: they are listed
+on the USAID, Rebuilt page (`/usaid-rebuilt/`). The repository keeps its first name, usaid-three-sites.
 
 ## How it works
 
@@ -34,11 +46,24 @@ python tools/check_links.py data/prosperafrica/public /prosperafrica/
 
 `TSR_DATA` (default `data/`), `TSR_CACHE` (default `data/cache`), `TSR_PUBLIC`, `TSR_BASE` and `TSR_WORKERS` are read from the environment.
 
-## Not deployed
+## The five sites added on December 4, 2026
 
-Nothing here has been deployed or published. The work area is in a home folder on the studio, not under `/opt/services`.
-A deploy follows DEPLOY.md in the waybacklabs repo: three services (`workwithusaid`, `prosperafrica`,
-`childreninadversity`, static), each a checkout of this repository with the data and `public/` kept untracked beside it.
+They use the same steps with a few settings of their own in `tsr/sites.py`: stricter checks on page copies (a copy cut off
+at exactly 1 MiB, a copy that stops in the middle of text, an error or sign-in page), numbered list pages (`?page=N`) kept
+on the Drupal sites, a style sheet or image found by its path when the query string differs, links to filtered lists and
+search results sent to the Wayback Machine, and, for edu-links.org, nothing from before 2019 (the address showed
+unrelated sites then). What was observed about each site, for its About page, is in `tsr/facts.py`. Their capture index
+files are pulled with `cdx_pull.py` into `~/tmp/usaid-five/index` on the studio and copied to `data/index/`.
+
+`TSR_TRIES` and `TSR_TIMEOUT` limit how long one copy is waited for.
+
+## Deploying
+
+A deploy follows DEPLOY.md in the waybacklabs repo. Each service in `/opt/services/<name>` is a checkout of this
+repository; the built site is data, kept untracked in its `public/` (copied from `data/<site>/public` in the work area,
+`~/tmp/usaid-three-sites` on the studio). `deploy-tile` updates the code and builds nothing: after a code change, build in
+the work area and copy `public/` again. A new service's name goes into `lists/hidden` of the waybacklabs repo before
+`service enable`, or a placeholder tile appears on the Labs page.
 
 ## Rules these sites follow
 

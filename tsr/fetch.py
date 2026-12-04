@@ -15,13 +15,21 @@ is used when the newest is not. Every copy is kept in the cache, so a second run
 import collections, concurrent.futures as cf, json, os, re, sys, time
 from urllib.parse import parse_qs, unquote, urljoin, urlsplit
 from bs4 import BeautifulSoup
-from .core import (DATA, DOC_EXT, JUNK, TARGET, asset_ok, doc_ok, file_path, host_of, load_index, local_path, norm, page_ok, raw, text_lines)
+from .core import (DATA, DOC_EXT, JUNK, TARGET, asset_ok, doc_ok, file_path, host_of, load_index, local_path, norm, page_ok, raw, reads_same, text_lines)
 from .sites import SITES
 
 WORKERS = int(os.environ.get("TSR_WORKERS", "4"))
 CSSURL = re.compile(r"""url\(\s*['"]?([^'")]+?)['"]?\s*\)""")
 CSSIMPORT = re.compile(r"""@import\s+['"]([^'"]+)['"]""")
 IMG_EXT = (".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".ico")
+
+
+SIZED = re.compile(r"(-(\d{2,4})x\d{2,4})?\.(jpe?g|png|gif|webp)$", re.I)      # WordPress names resized pictures name-300x200.jpg
+
+
+def stem_of(n):
+    """a picture's comparable address without its size ending: .../photo-300x200.jpg and .../photo.jpg -> .../photo.jpg"""
+    return SIZED.sub(lambda m: "." + m.group(3).lower(), n)
 
 
 def distinct(rows):
@@ -58,14 +66,18 @@ class Resolver:
         self.storage = tuple(cfg["storage_hosts"])
         self.extra = tuple(cfg.get("extra_hosts", ()))      # fonts, libraries and the like, taken from the Wayback Machine without the index
         self.cut = max(e["cut"] for e in cfg["editions"])
+        self.since = cfg.get("since", "")        # captures before this moment belong to another site that used the address earlier
         self.by_norm = collections.defaultdict(list)
         self.by_pathq = collections.defaultdict(list)
         self.by_name = collections.defaultdict(list)
         self.next_by_inner = collections.defaultdict(list)
+        self.by_path = collections.defaultdict(list)
+        self.by_stem = collections.defaultdict(list)      # a picture's path without its "-300x200" size ending -> every saved size of it
+        self.path_fallback = bool(cfg.get("path_fallback"))
         dcut = cfg.get("domain_cuts", {})
         for rows in idx.values():
             for r in rows:
-                if r["status"] != "200" or r["ts"] >= self.cut or r["length"] == 0:
+                if r["status"] != "200" or r["ts"] >= self.cut or r["length"] == 0 or r["ts"] < self.since:
                     continue
                 hh = host_of(r["url"])
                 if any((hh == d or hh.endswith("." + d)) and r["ts"] >= c for d, c in dcut.items()):
@@ -78,6 +90,10 @@ class Resolver:
                 if self.family(h):
                     self.by_pathq[n.split("/", 1)[1] if "/" in n else ""].append(r)
                     sp = urlsplit(r["url"])
+                    if self.path_fallback and SIZED.search(sp.path) is not None:
+                        self.by_stem[stem_of(n.split("?")[0])].append(r)
+                    if self.path_fallback and "?" in n and re.search(r"\.(css|js|png|jpe?g|gif|svg|webp|woff2?|ttf|ico)$", sp.path, re.I):
+                        self.by_path[(n.split("?")[0].split("/", 1)[1]) if "/" in n else ""].append(r)
                     if sp.path.endswith("/_next/image"):
                         inner = parse_qs(sp.query).get("url", [""])[0]
                         if inner:
@@ -106,6 +122,21 @@ class Resolver:
         else:
             if self.family(h):
                 groups.append(self.by_pathq.get(n.split("/", 1)[1] if "/" in n else "", []))
+                if self.path_fallback:
+                    # the same file asked for with another query string (a version stamp, or Drupal's "include=" list)
+                    bare = n.split("?")[0]
+                    groups.append(self.by_norm.get(bare, []))
+                    groups.append(self.by_pathq.get(bare.split("/", 1)[1] if "/" in bare else "", []))
+                    groups.append(self.by_path.get(bare.split("/", 1)[1] if "/" in bare else "", []))
+                    if SIZED.search(sp.path) and not any(groups):
+                        # this size of the picture was never captured: another saved size of the same picture, the nearest in width
+                        want = SIZED.search(sp.path).group(2)
+                        want = int(want) if want else 10 ** 6
+                        def width(r):
+                            m = SIZED.search(urlsplit(r["url"]).path)
+                            return int(m.group(2)) if m and m.group(2) else 10 ** 6
+                        others = sorted(self.by_stem.get(stem_of(bare), []), key=lambda r: (width(r) < want, abs(width(r) - want), -int(r["ts"])))
+                        groups.append(others)
             if h in self.storage:
                 groups.append(self.by_name.get(unquote(sp.path).rsplit("/", 1)[-1].lower(), []))
         out, seen = [], set()
@@ -130,16 +161,22 @@ class Resolver:
 # ------------------------------------------------------------------ pages
 def page_candidates(cfg, ed, idx):
     skip = re.compile(cfg["skip_paths"], re.I)
+    keepq = re.compile(cfg["keep_query"]) if cfg.get("keep_query") else None
+    since = cfg.get("since", "")
     out = {}
     for key, rows in idx.items():
         if not key.startswith(ed["keyroot"] + "/"):
             continue
         path = key.split(")", 1)[1]
-        if "?" in path or skip.search(path) or JUNK.search(key) or DOC_EXT.search(path):
+        if "?" in path:
+            path, query = path.split("?", 1)
+            if not (keepq and keepq.match(query)) or path.strip("/") == "":
+                continue                 # numbered list pages only; "/?page=3" is the home page again
+        if skip.search(path) or JUNK.search(key) or DOC_EXT.search(path):
             continue
         if os.path.splitext(path)[1].lower() not in ("", ".html", ".htm", ".aspx", ".php"):
             continue                 # addresses crawlers made up from script text (".../beforeactivate._change", ".../Microsoft.XMLDOM")
-        good = [r for r in rows if r["status"] == "200" and "html" in r["mime"] and r["ts"] < ed["cut"] and r["length"] >= 1100]
+        good = [r for r in rows if r["status"] == "200" and "html" in r["mime"] and r["ts"] < ed["cut"] and r["length"] >= 1100 and r["ts"] >= since]
         if good:
             out[key] = good
     return out
@@ -154,11 +191,11 @@ def fits(ed, b):
     return True
 
 
-def choose_page(ed, good):
+def choose_page(ed, good, strict=False):
     tried = []
     for r in distinct(prefer(good))[:9]:
         b, ts = raw(r["ts"], r["url"])
-        why = page_ok(b)
+        why = page_ok(b, strict)
         if not why and not fits(ed, b):
             why = "belongs to the other edition"
         tried.append([r["ts"], len(b) if b else 0, why])
@@ -167,38 +204,39 @@ def choose_page(ed, good):
     return None, None, None, tried
 
 
-def later_copy(ed, good, chosen_ts):
+def later_copy(ed, good, chosen_ts, strict=False):
     """a good copy captured after January 19, 2025, if there is one, and whether its text reads differently"""
     if chosen_ts >= TARGET or ed["cut"] <= TARGET:
         return None
     after = [r for r in good if r["ts"] >= TARGET]
     for r in distinct(after[::-1])[:3]:
         b, ts = raw(r["ts"], r["url"])
-        if not page_ok(b) and fits(ed, b):
+        if not page_ok(b, strict) and fits(ed, b):
             return dict(ts=ts, url=r["url"], bytes=len(b), _b=b)
     return None
 
 
 def do_pages(cfg, idx, man):
     site_dir = os.path.join(DATA, cfg["key"])
+    strict = bool(cfg.get("strict_pages"))
     for ed in cfg["editions"]:
         cands = page_candidates(cfg, ed, idx)
         print(cfg["key"], ed["name"], "page addresses to look at:", len(cands), flush=True)
 
         def one(item):
             key, good = item
-            b, ts, r, tried = choose_page(ed, good)
+            b, ts, r, tried = choose_page(ed, good, strict)
             if b is None:
                 return key, None, tried
             path = local_path(r["url"], "text/html")
             save(os.path.join(site_dir, "raw", "pages", ed["name"], path), b)
             rec = dict(edition=ed["name"], key=key, url=r["url"], ts=ts, asked=r["ts"], path=path, bytes=len(b), first_after=r["ts"] >= TARGET,
                        captures=len(good), tried=len(tried))
-            lc = later_copy(ed, good, r["ts"])
+            lc = later_copy(ed, good, r["ts"], strict)
             if lc:
                 lb = lc.pop("_b")
                 a, z = text_lines(b), text_lines(lb)
-                lc["differs"] = a != z
+                lc["differs"] = (not reads_same(a, z)) if strict else (a != z)
                 rec["later"] = lc
             return key, rec, tried
 
@@ -325,7 +363,7 @@ def do_files(cfg, idx, man):
     docs = []
     for rows in idx.values():
         for r in rows:
-            if r["status"] == "200" and DOC_EXT.search(urlsplit(r["url"]).path) and res.holds(host_of(r["url"])) and r["ts"] < res.cut:
+            if r["status"] == "200" and DOC_EXT.search(urlsplit(r["url"]).path) and res.holds(host_of(r["url"])) and r["ts"] < res.cut and r["ts"] >= res.since:
                 docs.append(r["url"])
                 break
     todo = pending(docs)
