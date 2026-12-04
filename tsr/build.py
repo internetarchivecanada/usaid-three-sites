@@ -9,7 +9,7 @@ import collections, hashlib, html, json, os, re, shutil, subprocess, sys, time
 from urllib.parse import quote, urljoin, urlsplit
 from bs4 import BeautifulSoup
 from . import rebuilt_strip
-from .core import DATA, HERE, TARGET, day, host_of, load_index, norm, utc
+from .core import DATA, HERE, TARGET, css_sub, day, host_of, load_index, norm, utc
 from .sites import SITES
 
 WB = "https://web.archive.org/web/{ts}/{url}"
@@ -32,7 +32,6 @@ CSP = ("default-src 'self' data: blob: https://web.archive.org; script-src 'self
 LINKTAG = re.compile(rb"<link\b[^>]*>", re.I)
 AGGR = re.compile(r"/files/css/css_[^/]+\.css$", re.I)        # Drupal's combined style sheets
 TRACKING = re.compile(r"^(utm_\w+|fbclid|gclid|hootpostid|mc_cid|mc_eid|_ga|_hsenc|_hsmi|share|ref|source|cid)$")      # query parts that only say where a visitor came from
-CSSURL = re.compile(r"""url\(\s*['"]?([^'")]+?)['"]?\s*\)""")
 CSSIMPORT = re.compile(r"""(@import\s+)(['"])([^'"]+)\2""")
 A11Y = ("The pages we wrote (About, Files, Search, Sitemap and the lists built by us) meet WCAG 2.2 Level AA accessibility, checked December 3, 2026 by automated tests and manual review. "
         "Pages copied from the Wayback Machine are archived copies of the original sites and were not edited for accessibility.")   # re-date after each passing re-run
@@ -309,10 +308,10 @@ class Site:
                             parts.append(" ".join([self.rewrite(bits[0], url, ed, pk)] + bits[1:]))
                     t[a] = ", ".join(parts)
             if t.get("style"):
-                t["style"] = CSSURL.sub(lambda m: "url(%s)" % self.rewrite(m.group(1), url, ed, pk), t["style"])
+                t["style"] = css_sub(t["style"], lambda u: self.rewrite(u, url, ed, pk))
         for st in soup.find_all("style"):
             if st.string:
-                st.string = CSSURL.sub(lambda m: "url(%s)" % self.rewrite(m.group(1), url, ed, pk), st.string)
+                st.string = css_sub(st.string, lambda u: self.rewrite(u, url, ed, pk))
         if self.cfg.get("strict_pages"):
             cf_emails(soup)
         for form in soup.find_all("form"):
@@ -403,7 +402,7 @@ def main(key):
         src = os.path.join(S.dir, "raw", "files", p)
         if p.endswith(".css"):
             css = open(src, encoding="utf-8", errors="replace").read()
-            css = CSSURL.sub(lambda m: "url(%s)" % S.rewrite(m.group(1), rec["url"], S.editions["main"]), css)
+            css = css_sub(css, lambda u: S.rewrite(u, rec["url"], S.editions["main"]))
             css = CSSIMPORT.sub(lambda m: "%s%s%s%s" % (m.group(1), m.group(2), S.rewrite(m.group(3), rec["url"], S.editions["main"]), m.group(2)), css)
             write(dst, css)
         else:

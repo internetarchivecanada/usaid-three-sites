@@ -173,6 +173,8 @@ def file_path(url, mime=""):
     root, ext = os.path.splitext(path)
     if not ext:
         ext = EXT.get(mime.split(";")[0].strip().lower(), "")
+    if not ext and (sp.hostname or "").lower() == "fonts.googleapis.com":
+        ext = ".css"
     if sp.query:
         h = hashlib.sha1(unquote(sp.query).lower().encode(), usedforsecurity=False).hexdigest()[:10]
         return safe_path((root + "-q" + h + ext).lstrip("/"))
@@ -276,6 +278,35 @@ def reads_same(a_lines, b_lines):
     def tidy(lines):
         return [YEAR_IN_NOTICE.sub("(c) YEAR", x) for x in lines if not YEAR_ONLY.match(x)]
     return tidy(a_lines) == tidy(b_lines)
+
+
+# url(...) in style sheets: quoted with " or ', or bare. A quoted address may hold parentheses (an embedded picture written
+# as data:...), so the three forms are matched apart, and whatever quoting a sheet used is kept when its address is rewritten.
+CSS_URL = re.compile(r"""url\(\s*(?:"([^"]*)"|'([^']*)'|([^'"()\s][^()\s]*))\s*\)""")
+
+
+def css_urls(text):
+    """the addresses a style sheet (or a style attribute) asks for, embedded data left out"""
+    out = []
+    for a, b, c in CSS_URL.findall(text):
+        u = (a or b or c).strip()
+        if u and not u.startswith(("data:", "#", "about:")):
+            out.append(u)
+    return out
+
+
+def css_sub(text, fn):
+    """text with every url(...) address passed through fn; embedded data and the quoting are left as they were"""
+    def one(m):
+        u = (m.group(1) or m.group(2) or m.group(3) or "").strip()
+        if not u or u.startswith(("data:", "#", "about:")):
+            return m.group(0)
+        new = fn(u)
+        q = '"' if m.group(1) is not None else "'" if m.group(2) is not None else ""
+        if not q and re.search(r"""[()\s'"]""", new):
+            q = '"'
+        return "url(%s%s%s)" % (q, new.replace(q, "%22" if q == '"' else "%27") if q else new, q)
+    return CSS_URL.sub(one, text)
 
 
 def utc(ts):

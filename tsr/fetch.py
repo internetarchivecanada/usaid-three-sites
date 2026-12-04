@@ -15,11 +15,10 @@ is used when the newest is not. Every copy is kept in the cache, so a second run
 import collections, concurrent.futures as cf, json, os, re, sys, time
 from urllib.parse import parse_qs, unquote, urljoin, urlsplit
 from bs4 import BeautifulSoup
-from .core import (DATA, DOC_EXT, JUNK, TARGET, asset_ok, doc_ok, file_path, host_of, load_index, local_path, norm, page_ok, raw, reads_same, text_lines)
+from .core import (DATA, DOC_EXT, JUNK, TARGET, asset_ok, css_urls, doc_ok, file_path, host_of, load_index, local_path, norm, page_ok, raw, reads_same, text_lines)
 from .sites import SITES
 
 WORKERS = int(os.environ.get("TSR_WORKERS", "4"))
-CSSURL = re.compile(r"""url\(\s*['"]?([^'")]+?)['"]?\s*\)""")
 CSSIMPORT = re.compile(r"""@import\s+['"]([^'"]+)['"]""")
 IMG_EXT = (".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".ico")
 
@@ -279,14 +278,14 @@ def refs_in_page(b, base, cfg):
             if sp.scheme in ("http", "https") and (DOC_EXT.search(sp.path) or sp.path.lower().endswith(IMG_EXT)):
                 out.append(h)
         if t.get("style"):
-            out += [urljoin(base, m) for m in CSSURL.findall(t["style"])]
+            out += [urljoin(base, m) for m in css_urls(t["style"])]
     for st in soup.find_all("style"):
-        out += [urljoin(base, m) for m in CSSURL.findall(st.get_text())]
+        out += [urljoin(base, m) for m in css_urls(st.get_text())]
     return [u for u in out if urlsplit(u).scheme in ("http", "https")]
 
 
 def refs_in_css(text, base):
-    out = [urljoin(base, m) for m in CSSURL.findall(text) if not m.startswith("data:")]
+    out = [urljoin(base, m) for m in css_urls(text)]
     out += [urljoin(base, m) for m in CSSIMPORT.findall(text)]
     return [u.split("#")[0] for u in out if urlsplit(u).scheme in ("http", "https")]
 
@@ -299,6 +298,10 @@ def do_files(cfg, idx, man):
     for n in [n for n, p in refs.items() if p is None]:      # failures are looked at again each run (copies are cached, so this is cheap)
         del refs[n]
         fails.pop(n, None)
+    for n, p in list(refs.items()):                         # web-font style sheets once kept without a file ending: look them up again
+        if p and p.startswith("_ext/fonts.googleapis.com/") and not p.endswith(".css"):
+            del refs[n]
+            files.pop(p, None)
 
     def fetch_one(u):
         """pick, check and keep the capture for address u; returns (reqkey, record or None, reason)"""
