@@ -41,6 +41,8 @@ ul.cols{columns:2;column-gap:28px;padding-left:20px}
 @media (max-width:640px){ul.cols{columns:1}}
 .t{color:var(--mut);font:14px system-ui,-apple-system,"Segoe UI",sans-serif}
 .n{font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#search label{display:block;margin:8px 0 4px;font:600 15px system-ui,sans-serif}
 """
 
 
@@ -221,7 +223,10 @@ class Pages:
         S, c = self.S, self.cfg
         body = ('<h1>Search this archive</h1><p>Search the text of the %s pages of this copy of %s.</p><div id="search"></div>'
                 '<link href="%spagefind/pagefind-ui.css" rel="stylesheet"><script src="%spagefind/pagefind-ui.js"></script>'
+                '<div id="search-status" class="sr" role="status" aria-live="polite"></div>'
                 '<script>window.addEventListener("DOMContentLoaded",function(){var ui=new PagefindUI({element:"#search",showSubResults:true,showImages:false});'
+                'var inp=document.querySelector("#search input");if(inp){inp.id="search-input";var f=inp.closest("form")||inp.parentNode;var l=document.createElement("label");l.htmlFor="search-input";l.textContent="Search the text of this archive";f.parentNode.insertBefore(l,f);}'
+                'var st=document.getElementById("search-status");new MutationObserver(function(){var m=document.querySelector("#search .pagefind-ui__message");st.textContent=m?m.textContent:"";}).observe(document.getElementById("search"),{childList:true,subtree:true,characterData:true});'
                 'var q=new URLSearchParams(location.search).get("q");if(q)ui.triggerSearch(q);});</script>') % ("{:,}".format(sum(n["pages"].values())), e(c["name"]), S.base, S.base)
         return self.frame("Search | %s" % c["title"], body, "Search the text of the rebuilt %s." % c["name"], "search")
 
