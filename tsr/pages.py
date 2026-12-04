@@ -109,7 +109,7 @@ class Pages:
                      "%s</p>" % (
                          "A good copy is a real page: not a forwarding page, an empty file, an error page or a copy cut short." if c.get("strict_pages") else
                          "A good copy is a real page: not a forwarding page, an empty file or USAID's notice.",
-                         ("%s %s no good copy from that period, so %s their earliest good copy, captured later, and say%s so." % (pl(n["first_after"], "page"), "has" if n["first_after"] == 1 else "have", "it shows" if n["first_after"] == 1 else "they show", "s" if n["first_after"] == 1 else ""))
+                         ("%s %s no good copy from that period, so %s earliest good copy, captured later, and say%s so." % (pl(n["first_after"], "page"), "has" if n["first_after"] == 1 else "have", "it shows its" if n["first_after"] == 1 else "they show their", "s" if n["first_after"] == 1 else ""))
                          if n["first_after"] else "Every page has a good copy from that period.",
                          ("For %s the Wayback Machine also holds a later copy whose text reads differently from the one shown%s; the notice at the top of such a page links to it." % (
                              pl(n["later_differs"], "page"), (", and for %s a later copy that reads the same" % pl(n["later_same"], "page")) if n["later_same"] else ""))
@@ -121,10 +121,13 @@ class Pages:
             "{:,}".format(n["docs"]), size(n["doc_bytes"]), "{:,}".format(n["images"]), "{:,}".format(n["other_files"])))
         lines.append("</ul><p>The <a href=\"%s_archive/files/\">Files</a> page lists every page and document with its original address and its Wayback Machine copy. "
                      "Numbers are from the capture index read on %s and the copies fetched after it.</p>" % (S.base, c.get("index_date", INDEX_DATE)))
-        other = ("<p>%s on other websites %s from pages here; %s the Wayback Machine's copy of %s, which may or may not exist.</p>" % (
-            pl(len(n["doc_other"]), "document linked"), "is" if len(n["doc_other"]) == 1 else "are", "it opens" if len(n["doc_other"]) == 1 else "they open", "it" if len(n["doc_other"]) == 1 else "them")) if n["doc_other"] else ""
+        other = ("<p>Pages here also link to %s on other websites; %s the Wayback Machine's copy of %s, which may or may not exist.</p>" % (
+            pl(len(n["doc_other"]), "document"), "the link opens" if len(n["doc_other"]) == 1 else "those links open", "it" if len(n["doc_other"]) == 1 else "them")) if n["doc_other"] else ""
         df = n["doc_fail"]
-        common = ("<li>%s could not be held whole%s.</li>" % (pl(len(df), "document"), (" (%s)" % "; ".join("%d %s" % (c, w) for w, c in collections.Counter(v["why"] for v in df.values()).most_common())) if df else "")) if df else "<li>Every document was held whole.</li>"
+        if c.get("strict_pages"):
+            common = ("<li>%s that pages link to %s not held%s.</li>" % (pl(len(df), "document"), "is" if len(df) == 1 else "are", (" (%s)" % "; ".join("%s %s" % ("{:,}".format(cnt), w) for w, cnt in collections.Counter(v["why"] for v in df.values()).most_common())) if df else "")) if df else "<li>Every document that pages link to is held whole.</li>"
+        else:
+            common = ("<li>%s could not be held whole%s.</li>" % (pl(len(df), "document"), (" (%s)" % "; ".join("%d %s" % (c, w) for w, c in collections.Counter(v["why"] for v in df.values()).most_common())) if df else "")) if df else "<li>Every document was held whole.</li>"
         common += ("<li>%s and %s that pages ask for were never captured or could not be used; those pages show without them.</li>" % (pl(len(n["img_fail"]), "image"), pl(len(n["css_fail"]), "style sheet")))
         borrowed = sum(1 for r in S.man["pages"].values() if r.get("styles_from"))
         if borrowed:
@@ -277,7 +280,7 @@ def pl(n, word):
 
 
 def size(b):
-    return ("%.1f MB" % (b / 1e6)) if b >= 1e6 else ("%d KB" % round(b / 1e3)) if b >= 1e3 else "%d bytes" % b
+    return ("%.1f GB" % (b / 1e9)) if b >= 1e9 else ("%.1f MB" % (b / 1e6)) if b >= 1e6 else ("%d KB" % round(b / 1e3)) if b >= 1e3 else "%d bytes" % b
 
 
 # ------------------------------------------------------------------ what is specific to each site (observed in the captures)
