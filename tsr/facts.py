@@ -37,7 +37,7 @@ def f_urban(S, n):
         missing=OLDER_LOOK + LISTS + SIGNIN,
         changes=URBAN_CHANGES,
         built="The site ran on WordPress (its last pages name WordPress 6.7.1). Pages are kept as captured, with the scripts that came from the site itself and that the Wayback Machine holds; "
-              "scripts from other companies (maps, sharing buttons, visitor counting) are left out.")
+              "scripts from other companies (sharing buttons, visitor counting) are left out, and anything those scripts drew on a page does not appear.")
 
 
 def f_land(S, n):
@@ -55,7 +55,7 @@ def f_land(S, n):
                 "<li><b>Pages that never closed.</b> The site's pages, as it served them, end without the usual closing tags; that is how the site was built, not a sign of a copy cut short.</li>",
         changes=LAND_CHANGES,
         built="The site ran on WordPress (its last pages name WordPress 6.7.1). Pages are kept as captured, with the scripts that came from the site itself and that the Wayback Machine holds; "
-              "scripts from other companies (maps, sharing buttons, visitor counting) are left out, so the maps on country pages do not draw.")
+              "scripts from other companies (a mapping service, sharing buttons, visitor counting) are left out, and anything those scripts drew on a page does not appear.")
 
 
 def f_edu(S, n):
@@ -75,7 +75,7 @@ def f_edu(S, n):
                 "<li><b>Few captures from the last days.</b> The Wayback Machine captured only a few dozen pages of this site between January 20 and January 30, 2025, so for nearly every page the copy here is the only recent one.</li>",
         changes=EDU_CHANGES,
         built="The site ran on Drupal (its last pages name Drupal 10). Pages are kept as captured, with the scripts and style sheets that came from the site itself and that the Wayback Machine holds; "
-              "scripts from other companies (visitor counting, sharing buttons) are left out.")
+              "scripts from other companies (visitor counting, sharing buttons, pop-ups) are left out, and anything those scripts drew on a page does not appear.")
 
 
 def f_resilience(S, n):
@@ -92,7 +92,7 @@ def f_resilience(S, n):
         missing=LISTS + (PAGED % "{:,}".format(paged(S))) + SIGNIN,
         changes=RESILIENCE_CHANGES,
         built="The site ran on Drupal (its last pages name Drupal 10). Pages are kept as captured, with the scripts and style sheets that came from the site itself and that the Wayback Machine holds; "
-              "scripts from other companies (visitor counting, sharing buttons) are left out.")
+              "scripts from other companies (visitor counting, sharing buttons, pop-ups) are left out, and anything those scripts drew on a page does not appear.")
 
 
 def f_learninglab(S, n):
@@ -111,7 +111,7 @@ def f_learninglab(S, n):
                 "<li><b>Member profiles and print views.</b> The site had a profile page for each member and \"print\" and \"send by email\" versions of its pages. They are left out of this copy on purpose.</li>",
         changes=LEARNINGLAB_CHANGES,
         built="The site ran on Drupal (its last pages name Drupal 10). Pages are kept as captured, with the scripts and style sheets that came from the site itself and that the Wayback Machine holds; "
-              "scripts from other companies (visitor counting, sharing buttons) are left out. E-mail addresses that the site's host had hidden behind a script are written out again, as visitors saw them.")
+              "scripts from other companies (visitor counting, sharing buttons, pop-ups) are left out, and anything those scripts drew on a page does not appear. E-mail addresses that the site's host had hidden behind a script are written out again, as visitors saw them.")
 
 
 def home_ts(S):
