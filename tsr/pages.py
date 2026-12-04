@@ -42,7 +42,7 @@ ul.cols{columns:2;column-gap:28px;padding-left:20px}
 .t{color:var(--mut);font:14px system-ui,-apple-system,"Segoe UI",sans-serif}
 .n{font-variant-numeric:tabular-nums}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-#search label{display:block;margin:8px 0 4px;font:600 15px system-ui,sans-serif}
+#search label{display:block;margin:8px 0 4px;font:600 15px system-ui,sans-serif;color:var(--ink)}
 """
 
 
