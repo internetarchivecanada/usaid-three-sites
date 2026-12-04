@@ -1,0 +1,61 @@
+"""The three sites and what is different about each. Everything else is shared."""
+
+OLD_SITE_END = "20211123000000"      # childreninadversity.gov: the first capture of the newer WordPress home page
+
+SITES = {
+    "prosperafrica": dict(
+        key="prosperafrica",
+        name="ProsperAfrica.gov",
+        title="ProsperAfrica.gov, Rebuilt",
+        domain="prosperafrica.gov",
+        own_hosts=("prosperafrica.gov",),
+        index=["prosperafrica.gov.cdx.tsv", "files_prosper_africa_assets_s3.cdx.tsv"],
+        storage_hosts=("prosper-africa-assets.s3.us-gov-east-1.amazonaws.com",),
+        extra_hosts=("use.typekit.net", "p.typekit.net"),
+        scripts="local",
+        ended=("20250201015245", "a notice from USAID replaced the home page"),
+        editions=[dict(name="main", prefix="", keyroot="gov,prosperafrica)", hosts=("prosperafrica.gov",), cut="20250201015245", which=None, label="")],
+        what="Prosper Africa, a U.S. Government initiative that connected U.S. and African businesses with buyers, suppliers and investors",
+        skip_paths=r"^/(robots\.txt|sitemap\.xml|wp-json|wp-content|wp-includes|feed)",
+    ),
+    "childreninadversity": dict(
+        key="childreninadversity",
+        name="ChildrenInAdversity.gov",
+        title="ChildrenInAdversity.gov, Rebuilt",
+        domain="childreninadversity.gov",
+        own_hosts=("childreninadversity.gov",),
+        index=["childreninadversity.gov.cdx.tsv"],
+        storage_hosts=(),
+        extra_hosts=("fonts.googleapis.com", "fonts.gstatic.com", "ajax.googleapis.com", "maxcdn.bootstrapcdn.com", "cdn.amcharts.com", "secure.gravatar.com", "www.childreninadversity.org", "childreninadversity.org"),
+        scripts="local",
+        ended=("20250201010916", "a notice from USAID replaced the home page"),
+        editions=[
+            dict(name="main", prefix="", keyroot="gov,childreninadversity)", hosts=("childreninadversity.gov",), cut="20250201010916", which="new", label=""),
+            dict(name="old", prefix="2014-2021/", keyroot="gov,childreninadversity)", hosts=("childreninadversity.gov",), cut="20211123000000", which="old",
+                 label="the earlier edition of the site, 2014 to 2021"),
+        ],
+        what="the U.S. Government's site for its international assistance to children in adversity",
+        skip_paths=r"^/(robots\.txt|sitemap\.xml|wp-json|wp-content|wp-includes|feed|assets|resourcepackages|sitefinity|webresource)",
+    ),
+    "workwithusaid": dict(
+        key="workwithusaid",
+        name="WorkwithUSAID.gov",
+        title="WorkwithUSAID.gov, Rebuilt",
+        domain="workwithusaid.gov",
+        own_hosts=("workwithusaid.gov", "workwithusaid.org"),
+        index=["workwithusaid.gov.cdx.tsv", "workwithusaid.org.cdx.tsv", "files_wwuaprd1_blob_core_windows_net_wwua_files.cdx.tsv",
+               "files_wwuadev_blob_core_windows_net_wwua_files.cdx.tsv", "files_storage_googleapis_com_strapi_media_dev.cdx.tsv"],
+        storage_hosts=("wwuaprd1.blob.core.windows.net", "wwuadev.blob.core.windows.net", "storage.googleapis.com"),
+        extra_hosts=("fonts.googleapis.com", "fonts.gstatic.com"),
+        scripts="none",
+        ended=("20250203161000", "its last captured page"),
+        editions=[
+            dict(name="main", prefix="", keyroot="gov,workwithusaid)", hosts=("workwithusaid.gov",), cut="20250204000000", which=None, label=""),
+            dict(name="org", prefix="earlier-address/", keyroot="org,workwithusaid)", hosts=("workwithusaid.org",), cut="20231107000000", which=None,
+                 label="the same site at its earlier address, workwithusaid.org, before November 2023"),
+        ],
+        domain_cuts={"workwithusaid.org": "20231107000000"},
+        what="a free resource hub that helped organizations of all kinds learn how to partner with USAID",
+        skip_paths=r"^/(robots\.txt|sitemap\.xml|sitemap-0\.xml|_next|api|feed|feed\.xml|atom\.xml|index\.xml|feeds)",
+    ),
+}
