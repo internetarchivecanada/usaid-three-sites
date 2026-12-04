@@ -28,7 +28,7 @@ DROP_MORE_INLINE = re.compile(r"crazyegg|chimpstatic|list-manage\.com|gtranslate
 CSP = ("default-src 'self' data: blob: https://web.archive.org; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://apollo.archive.org; "
        "style-src 'self' 'unsafe-inline' https://web.archive.org; img-src 'self' data: blob: https://web.archive.org https://apollo.archive.org; "
        "media-src 'self' data: blob: https://web.archive.org; font-src 'self' data:; connect-src 'self' https://apollo.archive.org; "
-       "frame-src 'self' https://web.archive.org; form-action 'self'; base-uri 'self'")
+       "frame-src 'self' https://web.archive.org; worker-src 'self' blob:; form-action 'self'; base-uri 'self'")
 LINKTAG = re.compile(rb"<link\b[^>]*>", re.I)
 AGGR = re.compile(r"/files/css/css_[^/]+\.css$", re.I)        # Drupal's combined style sheets
 TRACKING = re.compile(r"^(utm_\w+|fbclid|gclid|hootpostid|mc_cid|mc_eid|_ga|_hsenc|_hsmi|share|ref|source|cid)$")      # query parts that only say where a visitor came from
@@ -344,6 +344,12 @@ class Site:
             soup.body.insert(0, BeautifulSoup(rebuilt_strip.html(self.key), "html.parser"))
             soup.body.append(BeautifulSoup(self.footer(), "html.parser"))
         out = str(soup)
+        if strict:
+            # a few pages carry a second "</head>" further down (land-links.org's home page holds a whole second document);
+            # the studio's web server adds the Labs visitor counter before every one it finds, so only the first is kept
+            first = re.search(r"(?i)</head\s*>", out)
+            if first:
+                out = out[:first.end()] + re.sub(r"(?i)</head\s*>", "", out[first.end():])
         pat = re.compile(r"(https?://web\.archive\.org/web/\d+[a-z_]*/)?(https?:(?:\\?/){2}(?:[\w-]+\.)?(?:%s)(?:[^\s\"'()<>\\]|\\/)*)" % "|".join(re.escape(d) for d in self.family), re.I)
 
         def fix(m):
