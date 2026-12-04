@@ -20,7 +20,8 @@ DROP_SCRIPTS = re.compile(r"googletagmanager|google-analytics|gtag\(|dap\.digita
 DROP_LINK_REL = {"canonical", "shortlink", "alternate", "editURI", "wlwmanifest", "prev", "next", "dns-prefetch", "preconnect", "pingback", "https://api.w.org/", "profile"}
 CSSURL = re.compile(r"""url\(\s*['"]?([^'")]+?)['"]?\s*\)""")
 CSSIMPORT = re.compile(r"""(@import\s+)(['"])([^'"]+)\2""")
-A11Y = ""            # the accessibility statement, added after the checks pass (see tools/ and the About page)
+A11Y = ("The pages we wrote (About, Files, Search, Sitemap and the lists built by us) meet WCAG 2.2 Level AA accessibility, checked December 3, 2026 by automated tests and manual review. "
+        "Pages copied from the Wayback Machine are archived copies of the original sites and were not edited for accessibility.")   # re-date after each passing re-run
 UPDATED = time.strftime("%B ") + str(time.localtime().tm_mday) + time.strftime(", %Y, %H:%M ") + time.strftime("%Z")
 
 
