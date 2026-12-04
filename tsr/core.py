@@ -41,7 +41,7 @@ def raw(ts, url, tries=6):
     The Wayback Machine sometimes answers a request for one capture with the nearest one it can play, so the
     timestamp returned is the one in the address it finally answered from, not always the one asked for.
     """
-    h = hashlib.sha1(f"{ts} {url}".encode()).hexdigest()
+    h = hashlib.sha1(f"{ts} {url}".encode(), usedforsecurity=False).hexdigest()
     rel = h[:2] + "/" + h
     p = os.path.join(CACHE, rel)
     if os.path.exists(p):
@@ -52,6 +52,8 @@ def raw(ts, url, tries=6):
     wait = 15
     for i in range(tries):
         try:
+            if not re.match(r"^https?://", url):
+                return None, None        # only web addresses are ever asked for
             req = urllib.request.Request(f"https://web.archive.org/web/{ts}id_/{url}", headers={"User-Agent": UA, "Accept-Encoding": "identity"})
             with urllib.request.urlopen(req, timeout=180) as r:
                 b = r.read()
@@ -132,7 +134,7 @@ def local_path(url, mime=""):
     sp = urlsplit(url)
     path = unquote(sp.path) or "/"
     if sp.query:
-        h = hashlib.sha1(unquote(sp.query).lower().encode()).hexdigest()[:10]
+        h = hashlib.sha1(unquote(sp.query).lower().encode(), usedforsecurity=False).hexdigest()[:10]
         root, ext = os.path.splitext(path.rstrip("/") or "/index")
         if not ext or "html" in mime:
             return safe_path((path.rstrip("/") + "/q-" + h + "/index.html").lstrip("/"))
@@ -159,7 +161,7 @@ def file_path(url, mime=""):
     if not ext:
         ext = EXT.get(mime.split(";")[0].strip().lower(), "")
     if sp.query:
-        h = hashlib.sha1(unquote(sp.query).lower().encode()).hexdigest()[:10]
+        h = hashlib.sha1(unquote(sp.query).lower().encode(), usedforsecurity=False).hexdigest()[:10]
         return safe_path((root + "-q" + h + ext).lstrip("/"))
     return safe_path((root + ext).lstrip("/"))
 

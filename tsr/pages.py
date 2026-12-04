@@ -22,7 +22,10 @@ header.top .name{color:#fff;text-decoration:none;font:600 19px/1.2 system-ui,-ap
 header.top nav{margin-left:auto;display:flex;gap:18px;flex-wrap:wrap;font:15px system-ui,-apple-system,"Segoe UI",sans-serif}
 header.top nav a{color:#cfe0ff}header.top nav a[aria-current]{color:#fff;font-weight:700}
 header.top a:focus-visible{outline:3px solid #fff}
-main{max-width:860px;margin:0 auto;padding:8px 16px 32px}
+main{max-width:860px;margin:0 auto;padding:8px 16px 32px;overflow-wrap:anywhere}
+main img{max-width:100%;height:auto}
+.ans table{display:block;overflow-x:auto;max-width:100%}
+.ans{overflow-x:auto}
 main.wide{max-width:1120px}
 h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:26px 0 10px}
 h2{font-size:24px;margin:34px 0 6px}
