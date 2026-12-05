@@ -374,7 +374,10 @@ def do_files(cfg, idx, man):
                     refs[n] = rec["path"]
                     files[rec["path"]] = rec
                     if rec["path"].endswith(".css"):
-                        css = open(os.path.join(site_dir, "raw", "files", rec["path"]), "rb").read().decode("utf-8", "replace")
+                        try:
+                            css = open(os.path.join(site_dir, "raw", "files", rec["path"]), "rb").read().decode("utf-8", "replace")
+                        except OSError:
+                            css = ""
                         queue += refs_in_css(css, rec["url"])
                 else:
                     refs[n] = None

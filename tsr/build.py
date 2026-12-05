@@ -327,6 +327,17 @@ class Site:
             lazy_to_plain(soup)
         for form in soup.find_all("form"):
             box = [i for i in form.find_all("input") if i.get("name") in self.search_inputs and (i.get("type") or "text").lower() in ("text", "search")]
+            if box and len(form.get_text(" ", strip=True)) > 2000:
+                form.name = "div"          # page-wide form (ASP.NET): Pagefind skips the inside of a form tag
+                for a in ("action", "method", "enctype"):
+                    form.attrs.pop(a, None)
+                for i in box:
+                    i["name"] = "q"
+                    nf = soup.new_tag("form", action=self.base + "_archive/search/", method="get")
+                    i.wrap(nf)
+                for i in form.find_all("input", attrs={"type": "hidden"}):
+                    i.decompose()
+                continue
             if box:
                 form["action"] = self.base + "_archive/search/"
                 form["method"] = "get"
@@ -335,6 +346,11 @@ class Site:
                 for i in form.find_all("input", attrs={"type": "hidden"}):
                     i.decompose()
             else:
+                if len(form.get_text(" ", strip=True)) > 2000:
+                    form.name = "div"      # a page-wide form (ASP.NET): Pagefind skips the inside of a form tag
+                    for a in ("action", "method", "enctype"):
+                        form.attrs.pop(a, None)
+                    continue
                 form["action"] = ""
                 form["method"] = "get"
         main = soup.find("main") or soup.find(id="content") or soup.find(id="main") or soup.find(attrs={"role": "main"})
@@ -474,7 +490,7 @@ def main(key):
     from .pages import generate
     generate(S, nxt)
     subprocess.run([sys.executable, "-m", "pagefind", "--site", nxt, "--exclude-selectors", "#tsr-banner", "--exclude-selectors", "#tsr-foot",
-                    "--exclude-selectors", "#ur-strip", "--force-language", "en"], check=True)
+                    "--exclude-selectors", "#ur-strip", "--force-language", "en", "--glob", "**/*.{html,htm,HTML,HTM}"], check=True)
     if os.path.exists(S.public):
         shutil.rmtree(S.public + ".old", ignore_errors=True)
         os.rename(S.public, S.public + ".old")

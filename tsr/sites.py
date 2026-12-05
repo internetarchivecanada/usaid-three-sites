@@ -7,6 +7,9 @@ DRUPAL_SKIP = (r"^/(robots\.txt|sitemap\.xml|index\.php|user|users|search|core|m
                r"403-access-denied|404-page-not-found|ajax|entity-browser|entity_reference_autocomplete|big_pipe|oembed|webform|form|cas|openid-connect|jsonapi|rest|taxonomy/term/\d+/feed)(/|$)"
                r"|/(feed|rss\.xml|edit|delete|revisions|translations|devel|ical|addtocal)/?$")
 
+OLD_SKIP = (r"^/(robots\\.txt|sitemap[^/]*\\.xml|cdn-cgi|admin|user|users|print|rss|feed|comment|cgi-bin|wp-admin|wp-login\\.php|xmlrpc\\.php)(/|$)"
+            r"|/(feed|rss|print|rss\\.xml)/?$")
+
 OLD_SITE_END = "20211123000000"      # childreninadversity.gov: the first capture of the newer WordPress home page
 
 SITES = {
@@ -210,4 +213,49 @@ SITES = {
             skip_hosts=("www.healthmarketlinks.org",),      # in 2024 the www name served another organisation's site (ARNEC); USAID's site was on the bare name
         ),
     }.items()},
+
+    # ------------------------------------------------------------------ thirteen more usaid.gov hosts, added December 4, 2026
+    # USAID country-mission sites (retired 2013-2014), and three program sites. For the mission sites the "end" is the last good copy
+    # in the Wayback Machine, not a date in 2025. Only content addresses are followed through query strings (see keep_query).
+    **{k: dict(v, key=k, scripts=("none" if v.get("scripts_off") else "local"), storage_hosts=(), strict_pages=True, path_fallback=True, a11y=False, index_date="December 4, 2026",
+               own_hosts=(v["domain"],), index=[v["domain"] + ".cdx.tsv"],
+               extra_hosts=("fonts.googleapis.com", "fonts.gstatic.com", "ajax.googleapis.com", "cdnjs.cloudflare.com", "code.jquery.com"),
+               editions=[dict(name="main", prefix="", keyroot=v["keyroot"], hosts=(v["domain"],), cut=v["cut"], which=None, label="")],
+               ended=(v["cut"], "its last captured page"),
+               skip_paths=v.get("skip_paths", OLD_SKIP), keep_query=v.get("keep_query", r"^page=\d+$"), search_path=r"^/(search|site-search)(/|$)",
+               search_inputs=("keys", "search", "search_api_fulltext", "s", "keywords", "query", "q", "searchtext"),
+               scripts_off=v.get("scripts_off", False))
+       for k, v in {
+        "albania": dict(name="USAID/Albania", title="USAID/Albania, Rebuilt", domain="albania.usaid.gov", keyroot="gov,usaid,albania)", cut="20130728000000",
+                        what="the website of the USAID mission in Albania (albania.usaid.gov), in Albanian and English",
+                        keep_query=r"^aid=\d+(&(?!.*gj=)[^&]*)*$", scripts_off=True),
+        "ukraine": dict(name="USAID/Ukraine", title="USAID/Ukraine, Rebuilt", domain="ukraine.usaid.gov", keyroot="gov,usaid,ukraine)", cut="20130828000000",
+                        what="the website of the USAID mission in Ukraine (ukraine.usaid.gov), in Ukrainian and English",
+                        keep_query=r"^(a=\d+|p=\d+|page=\d+|focus=\d+&reg=\d+|reg=\d+&s=\d+)$"),
+        "georgia": dict(name="USAID/Georgia", title="USAID/Georgia, Rebuilt", domain="georgia.usaid.gov", keyroot="gov,usaid,georgia)", cut="20130808000000",
+                        what="the website of the USAID mission in Georgia (georgia.usaid.gov), in Georgian and English",
+                        keep_query=r"^(detail=\d+&id=\d+|page=\d+|m=\d+|lang=\w+&m=\d+|newsid=\d+(&m=\d+)?)$"),
+        "moldova": dict(name="USAID/Moldova", title="USAID/Moldova, Rebuilt", domain="moldova.usaid.gov", keyroot="gov,usaid,moldova)", cut="20131006000000",
+                        what="the website of the USAID mission in Moldova (moldova.usaid.gov)",
+                        keep_query=r"^(a=\d+|p=\d+|page=\d+|focus=\d+&reg=\d+|reg=\d+&s=\d+)$"),
+        "kenya": dict(name="USAID/Kenya", title="USAID/Kenya, Rebuilt", domain="kenya.usaid.gov", keyroot="gov,usaid,kenya)", cut="20131013000000",
+                      what="the website of the USAID mission in Kenya (kenya.usaid.gov), with program and project pages"),
+        "sa": dict(name="USAID/Southern Africa", title="USAID/Southern Africa, Rebuilt", domain="sa.usaid.gov", keyroot="gov,usaid,sa)", cut="20131008000000",
+                   what="the website of the USAID missions in Southern Africa and South Africa (sa.usaid.gov)"),
+        "haiti": dict(name="USAID/Haiti", title="USAID/Haiti, Rebuilt", domain="haiti.usaid.gov", keyroot="gov,usaid,haiti)", cut="20130828000000",
+                      what="the website of the USAID mission in Haiti (haiti.usaid.gov), with many reports as PDF files"),
+        "philippines": dict(name="USAID/Philippines", title="USAID/Philippines, Rebuilt", domain="philippines.usaid.gov", keyroot="gov,usaid,philippines)", cut="20130927000000",
+                            what="the website of the USAID mission in the Philippines (philippines.usaid.gov)"),
+        "afghanistan": dict(name="USAID/Afghanistan", title="USAID/Afghanistan, Rebuilt", domain="afghanistan.usaid.gov", keyroot="gov,usaid,afghanistan)", cut="20131012000000",
+                            what="the website of the USAID mission in Afghanistan (afghanistan.usaid.gov)"),
+        "belarus": dict(name="USAID/Belarus", title="USAID/Belarus, Rebuilt", domain="belarus.usaid.gov", keyroot="gov,usaid,belarus)", cut="20130921000000",
+                        what="the website of the USAID mission in Belarus (belarus.usaid.gov)"),
+        "partnerships": dict(name="USAID Global Partnerships", title="USAID Global Partnerships, Rebuilt", domain="partnerships.usaid.gov", keyroot="gov,usaid,partnerships)", cut="20210606000000",
+                             what="USAID's Global Partnerships website (partnerships.usaid.gov), a database of partnerships"),
+        "aidsfree": dict(name="AIDSFree", title="AIDSFree, Rebuilt", domain="aidsfree.usaid.gov", keyroot="gov,usaid,aidsfree)", cut="20200308000000",
+                         what="the AIDSFree website (aidsfree.usaid.gov), with HIV resources and guidance"),
+        "procurement": dict(name="USAID Procurement", title="USAID Procurement, Rebuilt", domain="procurement.usaid.gov", keyroot="gov,usaid,procurement)", cut="20230701000000",
+                            what="USAID's procurement website (procurement.usaid.gov), with announcements and discussion forums"),
+    }.items()},
 }
+

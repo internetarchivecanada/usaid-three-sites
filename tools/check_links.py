@@ -17,7 +17,7 @@ for dp, dn, fn in os.walk(root):
     if "/pagefind" in dp:
         continue
     for f in fn:
-        if not f.endswith(".html"):
+        if not f.lower().endswith((".html", ".htm")):
             continue
         path = os.path.join(dp, f)
         pages += 1

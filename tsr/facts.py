@@ -388,6 +388,60 @@ SP_HOME = ("The home page of the copy shown here (January 17, 2025) is the site 
 FSN_HOME = ("The home page text differs between the copy shown here (January 15, 2025) and its last copy (October 10, 2026): the topic menu (Collections, Adaptive Management, COVID-19, Monitoring and Evaluation and others) is replaced by one with Themes such as Markets and Livelihoods, Resilient Agriculture and Seed Systems.")
 
 
+def _index_home(S):
+    """(date of the last good capture of the home page, [(status, count)] of its later captures, first and last later date), from the capture index"""
+    import collections, os
+    from .core import DATA
+    rows = []
+    kr = S.cfg["editions"][0]["keyroot"] + "/"
+    for f in S.cfg["index"]:
+        for line in open(os.path.join(DATA, "index", f)):
+            q = line.rstrip("\n").split("\t")
+            if len(q) >= 7 and q[0] == kr:
+                rows.append((q[1], q[4], q[6]))
+    rows.sort()
+    good = [r for r in rows if r[1] == "200" and r[2].isdigit() and int(r[2]) > 3000 and r[0] < S.cut]
+    last = good[-1][0] if good else None
+    after = [r for r in rows if last and r[0] > last]
+    return last, collections.Counter(r[1] for r in after).most_common(3), (after[0][0] if after else None, after[-1][0] if after else None)
+
+
+def _home_title(S):
+    import os, re, html as _h
+    rec = S.man["pages"].get("main|" + S.cfg["editions"][0]["keyroot"] + "/")
+    if not rec:
+        return None, None, None
+    b = open(os.path.join(S.dir, "raw", "pages", "main", rec["path"]), "rb").read(60000).decode("utf-8", "replace")
+    t = re.search(r"<title[^>]*>(.*?)</title>", b, re.S | re.I)
+    d = re.search(r"""<meta[^>]+name=["']description["'][^>]+content=["']([^"']*)""", b, re.I)
+    clean = lambda x: re.sub(r"\s+", " ", _h.unescape(x)).strip() if x else None
+    return clean(t.group(1) if t else None), clean(d.group(1) if d else None), rec["ts"]
+
+
+def f_usaid_host(S, n):
+    c = S.cfg
+    last, later, (a, z) = _index_home(S)
+    title, desc, home_ts = _home_title(S)
+    bits = []
+    if title:
+        bits.append("The home page copy shown here (%s) is titled \"%s\"%s." % (day(home_ts), title.replace('"', "'")[:140], (" and describes itself: \"%s\"" % desc.replace('"', "'")[:240]) if desc else ""))
+    later_txt = ""
+    if later:
+        kinds = ", ".join("%s (%d)" % (st if st != "-" else "repeat", ct) for st, ct in later)
+        later_txt = " Its later captures of the home page are %s, from %s to %s." % (kinds, day(a), day(z))
+    return dict(
+        lede="A rebuilt copy of %s, %s, made from copies the Wayback Machine saved." % (c["domain"], c["what"].split(" (")[0]),
+        project="%s was %s. %s It is not the live site and USAID did not make it." % (c["name"], c["what"], " ".join(bits)),
+        dates="The Wayback Machine's last good copy of the home page of this site is from %s.%s%s" % (
+            utc(last) if last else "an unknown date", later_txt,
+            " Pages on other host names under usaid.gov are not included."),
+        missing=OLDER_LOOK + LISTS + (PAGED % "{:,}".format(paged(S))) +
+                "<li><b>Calendars, date archives and filtered lists.</b> Addresses that carry a query string are followed only for the kinds that hold article content on this site; event calendars, archives by date and filtered lists are left out.</li>" + SIGNIN,
+        changes=None,
+        built="Pages are kept as captured, with the scripts and style sheets that came from the site itself and that the Wayback Machine holds; scripts from other companies are left out" +
+              (", and this site's own scripts are left out because they only worked with a server that no longer exists." if c.get("scripts") == "none" else "."))
+
+
 def _home(f, h):
     def g(S, n):
         d = f(S, n); d["changes"] = changes_generic(S, n, h); return d
@@ -401,6 +455,7 @@ FACTS = {
     "marketlinks": _home(f_marketlinks, ML_HOME),
     "globalwaters": _home(f_globalwaters, GW_HOME),
     "agrilinks": _home(f_agrilinks, AG_HOME),
+    **{k: _home(f_usaid_host, "") for k in ("albania", "ukraine", "georgia", "moldova", "kenya", "sa", "haiti", "philippines", "afghanistan", "belarus", "partnerships", "aidsfree", "procurement")},
     "healthpolicyplus": _home(f_healthpolicyplus, HPP_HOME),
     "k4health": _home(f_k4health, K4_HOME),
     "advancingnutrition": _home(f_advancingnutrition, AN_HOME),
