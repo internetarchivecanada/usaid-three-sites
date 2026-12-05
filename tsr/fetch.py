@@ -186,7 +186,7 @@ def page_candidates(cfg, ed, idx):
                 continue                 # numbered list pages only; "/?page=3" is the home page again
         if skip.search(path) or JUNK.search(key) or DOC_EXT.search(path):
             continue
-        if os.path.splitext(path)[1].lower() not in ("", ".html", ".htm", ".aspx", ".php"):
+        if os.path.splitext(path)[1].lower() not in ("", ".html", ".htm", ".aspx", ".php", ".cfm", ".asp", ".shtml", ".jsp"):
             continue                 # addresses crawlers made up from script text (".../beforeactivate._change", ".../Microsoft.XMLDOM")
         good = [r for r in rows if r["status"] == "200" and "html" in r["mime"] and r["ts"] < ed["cut"] and r["length"] >= 1100 and r["ts"] >= since
                 and not (skip_hosts and host_of(r["url"]) in skip_hosts)]

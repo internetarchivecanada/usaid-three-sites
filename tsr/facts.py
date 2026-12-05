@@ -297,6 +297,97 @@ CL_HOME = ("The home page text differs between the copy shown here (January 3, 2
 BL_HOME = ("The home page's last copy (February 2, 2025, 23:17 UTC) does not have the items the copy shown here (January 18, 2025) lists below the opening text: \"USAID Launches 2024 Biodiversity Policy\", \"Where We Work\", the \"HEARTH StoryMap\" and \"New Translations of Key Resources on Parks and Protected Areas Safeguards\".")
 
 
+def f_healthpolicyplus(S, n):
+    return dict(
+        lede="A rebuilt copy of healthpolicyplus.com, the website of Health Policy Plus (HP+), made from copies the Wayback Machine saved.",
+        project="Health Policy Plus described itself this way: \"Health Policy Plus: Better Policy for Better Health - strengthens and advances global, national, and subnational health policy priorities; and aims to improve the enabling environment for equitable and sustainable health services, supplies, and delivery systems through policy design, implementation, and financing\". "
+                "Its footer says HP+ was \"a seven-year cooperative agreement funded by the U.S. Agency for International Development\" implemented by Palladium. The site held publications, models, news, viewpoints and webinars, and many of its pages were written in ColdFusion (addresses ending .cfm). "
+                "This rebuild keeps the site readable. It is not the live site and neither USAID nor Palladium made it.",
+        dates="The Wayback Machine's last copy of the project's own home page is from January 26, 2026, 13:57 UTC. Its copies of March 18, 2026 and later show a page titled \"Best Bitcoin Casinos Nigeria 2026 - Top Crypto Casino Sites\", which is not the project's site, and from October 8, 2026 its captures are \"403\" errors. "
+              "Copies captured after March 1, 2026 are not used.",
+        missing=OLDER_LOOK + SIGNIN,
+        changes=None, built="Pages are kept as captured, with the scripts and style sheets that came from the site itself and that the Wayback Machine holds; scripts from other companies are left out.")
+
+
+def f_usaidgems(S, n):
+    return dict(
+        lede="A rebuilt copy of usaidgems.org, the website of the Global Environmental Management Support Project (GEMS), made from copies the Wayback Machine saved.",
+        project="The home page copy shown here says: \"The Global Environmental Management Support Project (GEMS) provides on-demand environmental compliance, management, capacity-building and sound design support to USAID's Environmental Officers, to USAID Missions and other operating units, and to their projects and programs\", and also: \"The Global Environmental Management Support Project (GEMS) program has ended and has been replaced by USAID's Environmental Compliance Support (ECOS) program. For the most up-to-date information and guidance documents ... please visit the USAID Environmental Procedures Hub.\" "
+                "The site held guidance on environmental compliance procedures (including Initial Environmental Examinations and the FAA 118/119 country analyses), sector guidelines, workshops and French-language resources. "
+                "This rebuild keeps the site readable. It is not the live site and USAID did not make it.",
+        dates="The pages shown are the newest copies captured before June 1, 2024; the latest is from May 29, 2024. The Wayback Machine's copies of the home page from September 1, 2024 to January 30, 2025 are a page titled \"Usaidgems.org\" that says \"usaidgems.org expired on 06/05/2024 and is pending renewal or deletion\"; "
+              "copies from 2025 and 2026 show other pages (one titled \"GEMS: Home\" from August 2025), which this archive does not use because we cannot tell who ran them.",
+        missing=OLDER_LOOK + "<li><b>Case of names.</b> A few addresses that differ only in capital letters were saved by the Wayback Machine as separate pages; where they would overwrite each other here, one of them is shown.</li>" + SIGNIN,
+        changes=None, built="The pages were plain hand-written HTML (addresses ending .htm). They are kept as captured.")
+
+
+def f_allchildrenreading(S, n):
+    return dict(
+        lede="A rebuilt copy of allchildrenreading.org, the website of All Children Reading: A Grand Challenge for Development, made from copies the Wayback Machine saved.",
+        project="The site described itself as \"Advancing EdTech innovation and research to improve reading outcomes for marginalized children in low-resource contexts\" (home page copy of January 16, 2025). "
+                "It held a solutions hub, guides and toolkits, research, competitions, innovators, news and events. Its footer gives the contact acrgcd@worldvision.org. "
+                "This rebuild keeps the site readable. It is not the live site and USAID did not make it.",
+        dates="The Wayback Machine's last copy of the site's home page is from October 17, 2025, 08:18 UTC. From January 9, 2026 its captures are \"401 Authorization Required\" errors, and its capture of November 29, 2026 is a different page. Copies captured after January 1, 2026 are not used.",
+        missing=OLDER_LOOK + LISTS + SIGNIN,
+        changes=None, built="The site ran on WordPress. Pages are kept as captured, with the scripts and style sheets that came from the site itself and that the Wayback Machine holds; scripts from other companies are left out.")
+
+
+HPP_HOME = ("The home page text of the copy shown here (December 7, 2024) and of its last copy (January 26, 2026) differs only in the footer line giving the hosting year (2016 and 2026).")
+ACR_HOME = ("The home page text of the copy shown here (January 16, 2025) reads the same as its copy of October 16, 2025.")
+
+
+def f_k4health(S, n):
+    return dict(
+        lede="A rebuilt copy of k4health.org, the Knowledge for Health (K4Health) website, made from copies the Wayback Machine saved.",
+        project="The About page says: \"This is the world that the Knowledge for Health (K4Health) Project works to achieve. We envision a knowledge sharing revolution, in which health program managers and service providers at all levels around the world collaborate\" and share evidence-based health information. "
+                "The site held toolkits (the largest part of it), a blog, resources and pages in several languages. This rebuild keeps the site readable now that the address no longer shows it. It is not the live site and USAID did not make it.",
+        dates="<b>The address stopped showing K4Health content before 2020.</b> The pages shown are the newest copies captured before June 1, 2020, almost all from 2019. "
+              "The Wayback Machine's copies of the home page from 2024 are titled \"K4health.org\" and list unrelated categories, one of March 22, 2025 is titled \"Welcome to nginx!\", and from July 8, 2025 its captures are redirects. "
+              "These are not K4Health pages and are not used. Pages on other host names under k4health.org (info., archive., blog. and others) are not included.",
+        missing=OLDER_LOOK + LISTS + (PAGED % "{:,}".format(paged(S))) + SIGNIN,
+        changes=None, built=BUILT_DRUPAL)
+
+
+def f_advancingnutrition(S, n):
+    return dict(
+        lede="A rebuilt copy of advancingnutrition.org, the website of USAID Advancing Nutrition, made from copies the Wayback Machine saved.",
+        project="The home page copy shown here says: \"USAID Advancing Nutrition was the Agency's flagship multi-sectoral nutrition project from 2018\u20132024. This site serves as the project archive.\" Its footer says the contents were the responsibility of JSI Research & Training Institute. "
+                "The site held resources (the largest part), news, pages on what the project did and where, and French-language pages. This rebuild keeps it readable. It is not the live site and USAID did not make it.",
+        dates="The Wayback Machine's last copy of the home page is from May 14, 2025; from June 30, 2025 its captures of the home page are \"not found\" errors, most recently on October 11, 2026. "
+              "Pages on the host iycf.advancingnutrition.org are not included. Numbered list pages (page 2, page 3 and so on) are not included.",
+        missing=OLDER_LOOK + LISTS + SIGNIN,
+        changes=None, built=BUILT_DRUPAL)
+
+
+def f_spring(S, n):
+    return dict(
+        lede="A rebuilt copy of spring-nutrition.org, the website of the SPRING project, made from copies the Wayback Machine saved.",
+        project="The home page copy shown here says: \"The SPRING Project ended in September 2018. This website provides an archive of SPRING's publications, tools, news, and other materials\", and \"The project has closed operations; however, we continue to monitor our email address.\" "
+                "Its footer says the site was supported by USAID under Cooperative Agreement AID-OAA-A-11-00031 and managed by JSI Research & Training Institute. It held publications (the largest part), news, activities, countries and technical areas. "
+                "This rebuild keeps it readable. It is not the live site and USAID did not make it.",
+        dates="The Wayback Machine's last copy of the home page is from October 11, 2026, 11:28 UTC; its captures of October 18, 2026 and later are redirects and, from November 4, 2026, a \"403\" error. "
+              "A later home page copy (February 27, 2026) is titled \"SPRING | A USAID-Funded Legacy in Combating Undernutrition\" and has a different design; the notice on each page links to the later copy where there is one. Pages on iycf.spring-nutrition.org are not included.",
+        missing=OLDER_LOOK + LISTS + (PAGED % "{:,}".format(paged(S))) + SIGNIN,
+        changes=None, built=BUILT_DRUPAL)
+
+
+def f_fsn(S, n):
+    return dict(
+        lede="A rebuilt copy of fsnnetwork.org, the website of the Food Security and Nutrition (FSN) Network, made from copies the Wayback Machine saved.",
+        project="The site described itself this way: \"We are a global community of food security & nutrition practitioners. Welcome to the Food Security and Nutrition (FSN) Network where you can access resources, events, and opportunities that help improve food security for the most vulnerable.\" "
+                "It held a resource library (the largest part), events, grants, task forces and discussion forums, with French and Spanish pages. Every page said its content was \"not official U.S. Government information\". "
+                "This rebuild keeps it readable. It is not the live site and USAID did not make it.",
+        dates="The Wayback Machine's last copy of the home page is from October 10, 2026, 03:04 UTC; its capture of October 12, 2026 is a redirect. Pages on the host names fr. and es. are included only where they were captured under fsnnetwork.org itself.",
+        missing=OLDER_LOOK + LISTS + (PAGED % "{:,}".format(paged(S))) + SIGNIN + "<li><b>Member profiles.</b> The site had a profile page for each member; they are left out of this copy on purpose.</li>",
+        changes=None, built=BUILT_DRUPAL)
+
+
+K4_HOME = ("The home page of the copy shown here is from before June 1, 2020; no later copy shows the K4Health site.")
+AN_HOME = ("The home page text differs between the copy shown here (January 17, 2025) and its last copy (May 14, 2025): the lists of featured resources and collections changed.")
+SP_HOME = ("The home page of the copy shown here (January 17, 2025) is the site archive page; the copy of February 27, 2026 is a different page with a different design and title.")
+FSN_HOME = ("The home page text differs between the copy shown here (January 15, 2025) and its last copy (October 10, 2026): the topic menu (Collections, Adaptive Management, COVID-19, Monitoring and Evaluation and others) is replaced by one with Themes such as Markets and Livelihoods, Resilient Agriculture and Seed Systems.")
+
+
 def _home(f, h):
     def g(S, n):
         d = f(S, n); d["changes"] = changes_generic(S, n, h); return d
@@ -310,6 +401,13 @@ FACTS = {
     "marketlinks": _home(f_marketlinks, ML_HOME),
     "globalwaters": _home(f_globalwaters, GW_HOME),
     "agrilinks": _home(f_agrilinks, AG_HOME),
+    "healthpolicyplus": _home(f_healthpolicyplus, HPP_HOME),
+    "k4health": _home(f_k4health, K4_HOME),
+    "advancingnutrition": _home(f_advancingnutrition, AN_HOME),
+    "spring-nutrition": _home(f_spring, SP_HOME),
+    "fsnnetwork": _home(f_fsn, FSN_HOME),
+    "usaidgems": _home(f_usaidgems, ""),
+    "allchildrenreading": _home(f_allchildrenreading, ACR_HOME),
     "climatelinks": _home(f_climatelinks, CL_HOME),
     "biodiversitylinks": _home(f_biodiversitylinks, BL_HOME),
     "urban-links": _with_changes(f_urban, URBAN_HOME),

@@ -69,7 +69,7 @@ SITES = {
     # ------------------------------------------------------------------ five more sites, added December 4, 2026
     # USAID's "Links" knowledge sites and its Learning Lab. One edition each; pages show the newest good copy from on
     # or before January 19, 2025, like the three sites above. What was observed about each is in facts.py.
-    **{k: dict(v, key=k, scripts="local", storage_hosts=(), strict_pages=True, path_fallback=True, a11y=False, index_date="December 4, 2026",
+    **{k: dict(v, key=k, scripts=("none" if v.get("scripts_off") else "local"), storage_hosts=(), strict_pages=True, path_fallback=True, a11y=False, index_date="December 4, 2026",
                own_hosts=(v["domain"],), index=[v["domain"] + ".cdx.tsv"],
                extra_hosts=("fonts.googleapis.com", "fonts.gstatic.com", "ajax.googleapis.com", "use.typekit.net", "p.typekit.net", "cdnjs.cloudflare.com",
                             "cdn.jsdelivr.net", "maxcdn.bootstrapcdn.com", "stackpath.bootstrapcdn.com", "use.fontawesome.com", "code.jquery.com", "unpkg.com"),
@@ -113,7 +113,7 @@ SITES = {
     # ------------------------------------------------------------------ eight more, added December 4, 2026: the rest of USAID's "LINKS" sites
     # (its own footers listed thirteen; with these all thirteen are rebuilt). Same rules as the five above. Several of these
     # addresses now show unrelated sites, so each `cut` is the moment after which nothing is used.
-    **{k: dict(v, key=k, scripts="local", storage_hosts=(), strict_pages=True, path_fallback=True, a11y=False, index_date="December 4, 2026",
+    **{k: dict(v, key=k, scripts=("none" if v.get("scripts_off") else "local"), storage_hosts=(), strict_pages=True, path_fallback=True, a11y=False, index_date="December 4, 2026",
                own_hosts=(v["domain"],), index=[v["domain"] + ".cdx.tsv"],
                extra_hosts=("fonts.googleapis.com", "fonts.gstatic.com", "ajax.googleapis.com", "use.typekit.net", "p.typekit.net", "cdnjs.cloudflare.com",
                             "cdn.jsdelivr.net", "maxcdn.bootstrapcdn.com", "stackpath.bootstrapcdn.com", "use.fontawesome.com", "code.jquery.com", "unpkg.com"),
@@ -165,6 +165,42 @@ SITES = {
             # a Plone site: every item also answered at ".../view", ".../image_view_fullscreen" and "@@..." addresses that repeat the same page
             skip_paths=DRUPAL_SKIP + r"|/(view|image_view_fullscreen|folder_listing|folder_summary_view|sitemap|contact-info|accessibility-info|login|sendto_form)$|/@@|/\+\+|/images-delete/|/style-guide",
             keep_query="",
+        ),
+        "healthpolicyplus": dict(
+            name="Health Policy Plus", title="Health Policy Plus, Rebuilt", domain="healthpolicyplus.com", keyroot="com,healthpolicyplus)", cut="20260301000000",
+            what="the website of Health Policy Plus, a USAID-funded project on health policy (healthpolicyplus.com)",
+            ended_text="The Wayback Machine's last copy of the project's own home page is from January 26, 2026; its copies of March 18, 2026 and later are titled \"Best Bitcoin Casinos Nigeria 2026\", which is not the project's site, and from October 8, 2026 its captures are \"403\" errors.",
+        ),
+        "usaidgems": dict(
+            name="USAID GEMS", scripts_off=True, fix_height=True, title="USAID GEMS, Rebuilt", domain="usaidgems.org", keyroot="org,usaidgems)", cut="20240601000000",
+            what="the GEMS website (usaidgems.org), with environmental compliance procedures and sector guidelines",
+            ended_text="The Wayback Machine's last copy of this address showing the GEMS site is from November 2, 2023 (\"About GEMS\"); its copies from September 2024 are a page saying \"usaidgems.org expired on 06/05/2024 and is pending renewal or deletion\", and later copies are other pages that this archive does not use.",
+        ),
+        "allchildrenreading": dict(
+            name="All Children Reading", title="All Children Reading, Rebuilt", domain="allchildrenreading.org", keyroot="org,allchildrenreading)", cut="20260101000000",
+            what="the website of All Children Reading: A Grand Challenge for Development (allchildrenreading.org)",
+            ended_text="The Wayback Machine's last copy of the site's home page is from October 17, 2025, 08:18 UTC; from January 9, 2026 its captures are \"401 Authorization Required\" errors.",
+        ),
+        "k4health": dict(
+            name="K4Health", title="K4Health, Rebuilt", domain="k4health.org", keyroot="org,k4health)", cut="20200601000000",
+            what="K4Health (k4health.org), a USAID-supported website for sharing health knowledge, with toolkits, a blog and resources",
+            ended_text="The Wayback Machine's copies of K4Health pages that show the site date from 2019; its copies of the home page from 2024 and 2025 are pages titled \"K4health.org\" and \"Welcome to nginx!\", which are not K4Health content, and from July 8, 2025 its captures are redirects.",
+        ),
+        "advancingnutrition": dict(
+            name="USAID Advancing Nutrition", title="USAID Advancing Nutrition, Rebuilt", domain="advancingnutrition.org", keyroot="org,advancingnutrition)", cut="20250601000000",
+            keep_query="",
+            what="the website of USAID Advancing Nutrition (advancingnutrition.org), with resources, news and country pages",
+            ended_text="The Wayback Machine's last copy of the home page is from May 14, 2025; from June 30, 2025 its captures of the home page are \"not found\" errors.",
+        ),
+        "spring-nutrition": dict(
+            name="SPRING", title="SPRING, Rebuilt", domain="spring-nutrition.org", keyroot="org,spring-nutrition)", cut="20261015000000",
+            what="the website of SPRING (spring-nutrition.org), a USAID-funded nutrition project, with publications and country pages",
+            ended_text="The Wayback Machine's last copy of the home page is from October 11, 2026; its captures from October 18, 2026 are redirects and, from November 4, 2026, a \"403\" error.",
+        ),
+        "fsnnetwork": dict(
+            name="FSN Network", title="FSN Network, Rebuilt", domain="fsnnetwork.org", keyroot="org,fsnnetwork)", cut="20261011000000",
+            what="the Food Security and Nutrition Network website (fsnnetwork.org), with a resource library, events and task forces",
+            ended_text="The Wayback Machine's last copy of the home page is from October 10, 2026; its capture of October 12, 2026 is a redirect.",
         ),
         "healthmarketlinks": dict(
             name="HealthMarketLinks", title="HealthMarketLinks, Rebuilt", domain="healthmarketlinks.org",

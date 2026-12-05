@@ -349,6 +349,16 @@ class Site:
                 soup.head.insert(0, BeautifulSoup('<meta http-equiv="Content-Security-Policy" content="%s">' % CSP, "html.parser"))
             soup.head.insert(0, BeautifulSoup('<meta charset="utf-8">', "html.parser"))
             soup.head.append(BeautifulSoup(rebuilt_strip.css_tag() + css_tag(), "html.parser"))
+        if soup.body and self.cfg.get("strict_pages"):
+            # headers that the original site placed with "position:absolute; top:0" would sit on top of our notice: put the
+            # original page in a box that starts below the notice, so such positions count from there
+            wrap = soup.new_tag("div", id="tsr-page", style="position:relative")
+            for child in list(soup.body.children):
+                wrap.append(child.extract())
+            soup.body.append(wrap)
+            if self.cfg.get("fix_height"):
+                # pages laid out entirely with absolute positions have no height of their own: give the box the height of what is in it
+                soup.body.append(BeautifulSoup("<script>(function(){function f(){var w=document.getElementById('tsr-page');if(!w)return;var t=w.getBoundingClientRect().top+window.scrollY,m=0;w.querySelectorAll('*').forEach(function(e){var b=e.getBoundingClientRect().bottom+window.scrollY;if(b>m)m=b});w.style.minHeight=Math.ceil(m-t)+'px'}window.addEventListener('load',f);window.addEventListener('resize',f)})();</script>", "html.parser"))
         if soup.body:
             soup.body.insert(0, BeautifulSoup(self.banner(ed, rec), "html.parser"))
             soup.body.insert(0, BeautifulSoup(rebuilt_strip.html(self.key), "html.parser"))
@@ -425,13 +435,21 @@ def main(key):
     for pk, rec in sorted(S.man["pages"].items()):
         ed = S.editions[rec["edition"]]
         out, soup = S.rewrite_page(rec, ed)
-        write(os.path.join(nxt, ed["prefix"] + rec["path"]), out)
+        try:
+            write(os.path.join(nxt, ed["prefix"] + rec["path"]), out)
+        except OSError:
+            print("skipped (address clashes with a file or folder):", rec["path"])
+            continue
         rec["title"] = (soup.title.get_text().strip() if soup.title else "") or rec["key"]
         n_pages += 1
     for p, rec in S.man["files"].items():
         dst = os.path.join(nxt, p)
-        os.makedirs(os.path.dirname(dst), exist_ok=True)
         src = os.path.join(S.dir, "raw", "files", p)
+        try:
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+        except OSError:
+            print("skipped file (address clashes with a page or file):", p)
+            continue
         if p.endswith(".css"):
             css = open(src, encoding="utf-8", errors="replace").read()
             css = css_sub(css, lambda u: S.rewrite(u, rec["url"], S.editions["main"]))
