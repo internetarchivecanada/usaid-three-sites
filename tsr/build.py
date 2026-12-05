@@ -6,7 +6,15 @@ Reads data/<site>/manifest.json and raw/; writes public (or $TSR_PUBLIC) as the 
 with Pagefind. Needs TSR_BASE (default /<site>/) to be the path the site is served under.
 """
 import collections, hashlib, html, json, os, re, shutil, subprocess, sys, time
-from urllib.parse import quote, urljoin, urlsplit
+from urllib.parse import quote, urlsplit
+from urllib.parse import urljoin as _urljoin
+
+
+def urljoin(base, u, *a, **k):
+    try:
+        return _urljoin(base, u, *a, **k)
+    except ValueError:
+        return ""
 from bs4 import BeautifulSoup
 from . import rebuilt_strip
 from .core import DATA, HERE, TARGET, css_sub, day, host_of, load_index, norm, utc
@@ -23,7 +31,7 @@ DROP_LINK_REL = {"canonical", "shortlink", "alternate", "editURI", "wlwmanifest"
 # archive copy: they are left out, and the policy below stops a page from fetching anything from any other company.
 DROP_MORE = re.compile(r"google_tag|googletagmanager|/gtm[.\-]|/gtag[.\-]|gdpr_compliance|eu_cookie_compliance|cookie-?(consent|notice|law|bar|banner)|crazyegg|chimpstatic|"
                        r"mailchimp|mc4wp|gtranslate|matomo|piwik|addtoany|add-to-any|shareaholic|disqus|cdn-cgi/|monsterinsights|google-site-kit|pubdlcnt|statcounter|"
-                       r"newrelic|nr-data|hs-scripts|hubspot|siteimprove|silktide|userway|pardot|bugherd|/extlink/", re.I)   # extlink: Drupal's "this link leaves the site" icons
+                       r"newrelic|nr-data|hs-scripts|hubspot|siteimprove|silktide|userway|pardot|bugherd|crisp\\.chat|/extlink/|/statistics/", re.I)   # extlink: Drupal's "this link leaves the site" icons
 DROP_MORE_INLINE = re.compile(r"crazyegg|chimpstatic|list-manage\.com|gtranslate|_paq\.push|shareaholic|a2a_config|NREUM|newrelic|_hsq|hbspt|GoogleAnalyticsObject|dataLayer\.push", re.I)
 CSP = ("default-src 'self' data: blob: https://web.archive.org; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://apollo.archive.org; "
        "style-src 'self' 'unsafe-inline' https://web.archive.org; img-src 'self' data: blob: https://web.archive.org https://apollo.archive.org; "
@@ -55,7 +63,7 @@ CSS = """
 #tsr-foot .in{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
 #tsr-foot p{margin:0;color:#eceef2}
 #tsr-foot img{width:34px;height:34px;display:block}
-#tsr-banner svg,#tsr-foot svg{display:none}
+#tsr-banner svg,#tsr-foot svg{display:none}#gdpr-popup,.gdpr-popup,#sliding-popup,.eu-cookie-compliance-banner,.cookie-consent,#cookie-notice,#cookie-banner{display:none !important}#tsr-banner a::after,#tsr-foot a::after,#tsr-banner a::before,#tsr-foot a::before{content:none !important;display:none !important}#tsr-banner a,#tsr-foot a{background-image:none !important;padding-right:0 !important}
 """
 
 
@@ -289,7 +297,7 @@ class Site:
             if t.find("iframe") or DROP_SCRIPTS.search(str(t)):
                 t.decompose()
         for t in soup.find_all("iframe"):
-            if urlsplit(urljoin(url, t.get("src") or "")).scheme in ("http", "https"):
+            if t.get("src") and urlsplit(urljoin(url, t.get("src") or "")).scheme in ("http", "https"):
                 a = soup.new_tag("a", href=self.rewrite(t["src"], url, ed, pk))
                 a.string = "Open the embedded content (%s)" % (t.get("title") or "frame")
                 t.replace_with(a)
@@ -315,6 +323,8 @@ class Site:
                 st.string = css_sub(st.string, lambda u: self.rewrite(u, url, ed, pk))
         if self.cfg.get("strict_pages"):
             cf_emails(soup)
+        if self.cfg.get("strict_pages"):
+            lazy_to_plain(soup)
         for form in soup.find_all("form"):
             box = [i for i in form.find_all("input") if i.get("name") in self.search_inputs and (i.get("type") or "text").lower() in ("text", "search")]
             if box:
@@ -360,6 +370,21 @@ class Site:
             r = self.rewrite(html.unescape(u2.replace("\\/", "/")), url, ed, pk)
             return r.replace("/", "\\/") if esc else r
         return pat.sub(fix, out), soup
+
+
+def lazy_to_plain(soup):
+    """pictures that a script (lazysizes) was meant to fill in later: with the script gone, use their own addresses straight away"""
+    for t in soup.find_all(["img", "source"]):
+        for a, b in (("data-src", "src"), ("data-srcset", "srcset")):
+            v = t.get(a)
+            if v and (a != "data-src" or not t.get("src") or str(t.get("src")).startswith("data:")):
+                t[b] = v
+        cls = [c for c in (t.get("class") or []) if c not in ("lazyload", "lazy", "lazyloading", "b-lazy", "js-lazy")]
+        if t.get("class") is not None:
+            t["class"] = cls
+    for t in soup.find_all(["iframe"]):
+        if t.get("data-src") and not t.get("src"):
+            t["src"] = t["data-src"]
 
 
 def cf_decode(hexs):
@@ -413,7 +438,13 @@ def main(key):
             css = CSSIMPORT.sub(lambda m: "%s%s%s%s" % (m.group(1), m.group(2), S.rewrite(m.group(3), rec["url"], S.editions["main"]), m.group(2)), css)
             write(dst, css)
         else:
-            shutil.copyfile(src, dst)
+            try:
+                os.link(src, dst)            # the same file, not a second copy of it
+            except OSError:
+                try:
+                    shutil.copyfile(src, dst)
+                except shutil.SameFileError:
+                    pass
     if S.cfg.get("home"):
         hk = "main|" + S.cfg["home"]
         if hk in S.man["pages"]:

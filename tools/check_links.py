@@ -27,7 +27,10 @@ for dp, dn, fn in os.walk(root):
                 v = t.get(a)
                 if not v or v.startswith(("#", "mailto:", "tel:", "javascript:", "data:")):
                     continue
-                sp = urlsplit(v)
+                try:
+                    sp = urlsplit(v)
+                except ValueError:
+                    continue
                 if sp.scheme in ("http", "https"):
                     outside[sp.hostname] += 1
                     continue

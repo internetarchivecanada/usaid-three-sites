@@ -164,7 +164,154 @@ def _with_changes(f, home):
 
 
 URBAN_CHANGES = LAND_CHANGES = EDU_CHANGES = RESILIENCE_CHANGES = LEARNINGLAB_CHANGES = ""
+DRG_CHANGES = GENDER_CHANGES = HMLINKS_CHANGES = ""
+
+
+def f_drglinks(S, n):
+    return dict(
+        lede="A rebuilt copy of drglinks.org, USAID's DRGLinks website on democracy, human rights and governance, made from copies the Wayback Machine saved.",
+        project="DRGLinks (drglinks.org) described itself this way: \"Our mission is to share good practices in democracy, human rights and governance programming around the world. USAID's DRGLinks is a resource for all democracy, human rights, governance and anti-corruption practitioners to learn, share knowledge, and create and implement successful, effective programs\" (About page copy). "
+                "It held a resource library, articles, topics, events, training and the \"Facty Friday\" and learning-digest series. Every page said that its content was \"not official U.S. government information\". "
+                "This rebuild keeps the site readable now that the address no longer answers. It is not the live site and USAID did not make it.",
+        dates="The Wayback Machine's last copy of a working page of this site is from February 11, 2025, 09:41 UTC, and its last copy of the home page from February 7, 2025, 15:39 UTC; it holds no capture of the home page after that. "
+              "A public name server returned no address for www.drglinks.org when checked on December 4, 2026.",
+        missing=OLDER_LOOK + LISTS + (PAGED % "{:,}".format(paged(S))) + SIGNIN,
+        changes=DRG_CHANGES,
+        built=BUILT_DRUPAL)
+
+
+def f_genderlinks(S, n):
+    return dict(
+        lede="A rebuilt copy of genderlinks.org, USAID's GenderLinks website on gender equality, made from copies the Wayback Machine saved.",
+        project="GenderLinks (genderlinks.org) described itself as \"a website developed for the Office of Gender Development (GenDev) within USAID\" and said it \"aims to increase knowledge sharing among USAID staff and the broader gender equality community in international development and humanitarian assistance\" (home page copy of January 19, 2025). "
+                "It held a resource library, updates and events, and pages on USAID's sectors and its Gender Equality Policy. "
+                "This rebuild keeps the site readable now that the address no longer shows it. It is not the live site and USAID did not make it.",
+        dates="From February 1, 2025, 05:39 UTC to February 7, 2025 the Wayback Machine's captures of the home page are \"Access denied\" errors (HTTP 403). Its captures of May 13, 2025, 16:19 UTC onward are working copies again, and its last copy of a working page is from May 13, 2025, 17:12 UTC. "
+              "Its home page captures from June 27, 2025 are very small pages (about 1 KB), the bare address showed a page titled \"Index of /\" in the copy of November 15, 2025, and its 2026 captures are redirects.",
+        missing=OLDER_LOOK + LISTS + (PAGED % "{:,}".format(paged(S))) + SIGNIN,
+        changes=GENDER_CHANGES,
+        built=BUILT_DRUPAL)
+
+
+def f_healthmarketlinks(S, n):
+    return dict(
+        lede="A rebuilt copy of healthmarketlinks.org, the HEALTHMARKETlinks website for health market development, made from copies the Wayback Machine saved.",
+        project="HEALTHMARKETlinks (healthmarketlinks.org) described itself this way: \"a platform created for like-minded stakeholders to encourage learning and knowledge sharing to evolve health market development dialogue and its impact on health outcomes\" and \"a USAID-hosted, program-managed site developed to be sustained beyond the life of any individual project\" (home page copy of January 18, 2025). "
+                "It held pages on FHM Engage and the Healthy Markets Community of Practice, highlights and a resource library. "
+                "This rebuild keeps it readable. It is not the live site and USAID did not make it.",
+        dates="<b>The address now shows another organisation's website.</b> The Wayback Machine's copy of the home page of March 31, 2025, 00:04 UTC is the HEALTHMARKETlinks home page; its copy of April 24, 2025, 02:38 UTC is titled \"Home | ARNEC\", and it still read that way in the copy of April 14, 2026. "
+              "In 2024 the www address (www.healthmarketlinks.org) also served pages of that other site, so no copy from the www address is used here. Nothing captured before January 1, 2024 is used. "
+              "Pages captured after March 31, 2025 are not used.",
+        missing=LISTS + (PAGED % "{:,}".format(paged(S))) + SIGNIN,
+        changes=HMLINKS_CHANGES,
+        built=BUILT_DRUPAL)
+
+
+BUILT_DRUPAL = ("The site ran on Drupal. Pages are kept as captured, with the scripts and style sheets that came from the site itself and that the Wayback Machine holds; "
+                "scripts from other companies (visitor counting, sharing buttons, pop-ups) are left out, and anything those scripts drew on a page does not appear.")
+DRG_HOME = ("The home page's text differs between the copy of January 17, 2025, 22:09 UTC and the next copy, January 20, 2025, 09:55 UTC: the topic \"Gender and Inclusive Development\" and an upcoming event (\"DRG E&L Talk Series: Canvassing the Gatekeepers - Increasing Women Voters' Turnout\", February 25, 2025) are in the first and not in the second. "
+            "In the copy of January 31, 2025, 21:15 UTC the \"Training\" menu item is gone and the events area reads \"There are no upcoming events\". The home page text is the same in every copy from then to the last, February 7, 2025.")
+GENDER_HOME = ("The home page text in the copy of May 13, 2025 reads the same as the one shown here (January 19, 2025).")
+HM_HOME = ("The menu item \"Past USAID private sector efforts\" and \"About our projects\" appear in the home page copy shown here (January 18, 2025) and not in the later copy (March 31, 2025), where a \"Feedback\" item appears.")
+
+
+def f_marketlinks(S, n):
+    return dict(
+        lede="A rebuilt copy of marketlinks.org, USAID's Marketlinks website on market systems development, made from copies the Wayback Machine saved.",
+        project="Marketlinks (marketlinks.org) described itself as \"Sharing good practices for market systems development\" and its About page says: \"Our mission is to share good practice in market systems development around the world\". "
+                "It held a blog, a resource library, events, announcements and a Value Chain Development Wiki. Every page said its content was \"not official U.S. government information\". "
+                "This rebuild keeps the site readable now that the address no longer shows it. It is not the live site and USAID did not make it.",
+        dates="The Wayback Machine's last copy of the home page of this site is from February 15, 2025, 20:52 UTC. From February 19, 2025 most of its captures of the site are \"503\" errors. "
+              "From September 30, 2025 its home page captures are a page titled \"MarketLinks.org \u2014 We'll be back soon\" (read in the copy of November 5, 2025). "
+              "Nothing captured before January 1, 2018 is used here: the captures before that belong to an older, different site.",
+        missing=OLDER_LOOK + LISTS + (PAGED % "{:,}".format(paged(S))) + SIGNIN,
+        changes=None,
+        built=BUILT_DRUPAL)
+
+
+ML_HOME = ("The home page copy shown here (January 4, 2025) and its last copy (February 15, 2025) differ in the posts they list: newer posts (dated January 14, 2025) appear in the later copy and some older ones (December 2024 and January 2, 2025) no longer do.")
+
+
+def f_globalwaters(S, n):
+    return dict(
+        lede="A rebuilt copy of globalwaters.org, USAID's Globalwaters.org water knowledge portal, made from copies the Wayback Machine saved.",
+        project="Globalwaters.org described itself as \"USAID's global water security, sanitation, and hygiene knowledge portal\" (home page copy of January 11, 2025). Its pages say it was \"supported by the USAID Water Team, with the aim of fostering global knowledge and collaboration for sustainable water, sanitation, and hygiene access for all\". "
+                "It held a library of resources, stories, events, pages on USAID's water activities and partners, and country pages. Every page said its content was \"not official U.S. government information\". "
+                "This rebuild keeps the site readable. It is not the live site and USAID did not make it.",
+        dates="The Wayback Machine's last copy of a working page of this site is from February 3, 2025; its last copy of the home page is from February 1, 2025, 11:00 UTC. From February 5, 2025 its captures of site pages are mostly \"not found\" errors, and its home page captures from February 19, 2025 are very small pages (a few hundred bytes). "
+              "Its home page copy of January 15, 2026 is titled \"Best Real Money Casino Apps & Cash App Casinos for Fast Payouts 2026\", which is not USAID's site. When checked on December 4, 2026 the address answered a Cloudflare page titled \"Attention Required\" (HTTP 403). "
+              "Nothing captured before August 1, 2017 is used here: before that the address showed a parked \"under construction\" page.",
+        missing=OLDER_LOOK + LISTS + (PAGED % "{:,}".format(paged(S))) + SIGNIN,
+        changes=None,
+        built=BUILT_DRUPAL + " The site also had a \"translate this page\" menu; it does not work here.")
+
+
+def f_agrilinks(S, n):
+    return dict(
+        lede="A rebuilt copy of agrilinks.org, USAID's Agrilinks website on agriculture and food security, made from copies the Wayback Machine saved.",
+        project="Agrilinks (agrilinks.org) described itself as \"an online community for food security and agricultural development practitioners\" (home page copy of January 24, 2025). "
+                "It held blog posts, events, an activities database, collections, newsletter archives and member profile pages. Every page said its content was \"not official U.S. government information\". "
+                "This rebuild keeps the site readable now that the address no longer answers. It is not the live site and USAID did not make it.",
+        dates="The Wayback Machine's last copy of the home page is from February 3, 2025, 05:18 UTC. From February 3, 2025 many of its captures of the site are \"504\" gateway errors, and its captures of the home page from February 6, 2025 are redirects or \"504\" errors, most recently on November 10, 2026. "
+              "When checked on December 4, 2026 the address answered \"504\".",
+        missing=OLDER_LOOK + LISTS + (PAGED % "{:,}".format(paged(S))) + SIGNIN +
+                "<li><b>Member and comment pages.</b> The site had a profile page for each member, comment pages and \"print\" versions of its pages. They are left out of this copy on purpose.</li>",
+        changes=None,
+        built=BUILT_DRUPAL)
+
+
+GW_HOME = ("The home page text differs between the copy shown here (January 11, 2025) and its last copy (February 1, 2025, 11:00 UTC) in one place only: a date, \"01/10/2025\" in the first and \"01/31/2025\" in the second.")
+AG_HOME = ("The home page's last copy (February 3, 2025, 05:18 UTC) has none of the menu and footer text that the copy shown here (January 24, 2025, 22:02 UTC) lists (About, Topics, Events, Activities, Tools & Training, Members, Accessibility, Contact, Help, Privacy Policy, Terms of Use); nothing in its main text is new.")
+
+
+def f_climatelinks(S, n):
+    return dict(
+        lede="A rebuilt copy of climatelinks.org, USAID's Climatelinks knowledge portal on climate and development, made from copies the Wayback Machine saved.",
+        project="Climatelinks described itself as \"A Global Knowledge Portal for Climate and Development Practitioners\" (home page copy of January 3, 2025). "
+                "It held a blog, a resource library, events, tools and trainings, a photo gallery and photo contest, project pages and the sites of two USAID programmes (Green Invest Asia and EC-LEDS). Every page said its content was \"not official U.S. government information\". "
+                "This rebuild keeps the site readable now that the address no longer shows it. It is not the live site and USAID did not make it.",
+        dates="The Wayback Machine's last copy of the home page is from February 3, 2025, 19:14 UTC. From February 11, 2025 its captures of the home page are \"not found\" errors or redirects, and so are its captures through October 2026. "
+              "About 1.7 million of the addresses the Wayback Machine lists for this site are combinations of filters (for example blog posts filtered by author, country and date), not pages; they are not included. "
+              "Nothing captured before January 1, 2017 is used.",
+        missing=OLDER_LOOK + LISTS + (PAGED % "{:,}".format(paged(S))) + SIGNIN +
+                "<li><b>The sites of Green Invest Asia and EC-LEDS</b> were kept inside Climatelinks as folders of older pages; they are included as the Wayback Machine saved them, in their own older designs.</li>",
+        changes=None,
+        built=BUILT_DRUPAL)
+
+
+def f_biodiversitylinks(S, n):
+    return dict(
+        lede="A rebuilt copy of biodiversitylinks.org, USAID's BiodiversityLinks website, made from copies the Wayback Machine saved.",
+        project="BiodiversityLinks (\"USAID BiodiversityLinks\") said on its home page: \"Conservation is development. USAID works in more than 60 countries to conserve biodiversity, leverage private sector funds, fight conservation crime, and support sustainable fisheries\" and \"BiodiversityLinks showcases the most recent products, projects, and news from USAID's work around the world\" (home page copy of January 18, 2025). "
+                "It held a library of publications, project pages, stories, and a learning and evidence section with guides on monitoring, evaluation and learning. "
+                "This rebuild keeps the site readable now that the address no longer shows it. It is not the live site and USAID did not make it.",
+        dates="The Wayback Machine's last copy of the home page is from February 2, 2025, 23:17 UTC; its captures of the home page from February 16, 2025 are redirects and \"401 Unauthorized\" errors. "
+              "Nothing captured before January 1, 2021 is used. The site ran on Plone and answered several addresses for one item (a \"/view\" address, a full-screen picture address); only the item's own address is kept.",
+        missing=OLDER_LOOK + LISTS + SIGNIN,
+        changes=None,
+        built="The site ran on Plone. Pages are kept as captured, with the scripts and style sheets that came from the site itself and that the Wayback Machine holds; "
+              "scripts from other companies (visitor counting, sharing buttons, pop-ups) are left out, and anything those scripts drew on a page does not appear.")
+
+
+CL_HOME = ("The home page text differs between the copy shown here (January 3, 2025) and its last copy (February 3, 2025, 19:14 UTC): the lists of featured blog posts and resources differ, and the menu item \"Climate Strategy Implementation\" in the first appears as \"Climate Programming Implementation\" in the second.")
+BL_HOME = ("The home page's last copy (February 2, 2025, 23:17 UTC) does not have the items the copy shown here (January 18, 2025) lists below the opening text: \"USAID Launches 2024 Biodiversity Policy\", \"Where We Work\", the \"HEARTH StoryMap\" and \"New Translations of Key Resources on Parks and Protected Areas Safeguards\".")
+
+
+def _home(f, h):
+    def g(S, n):
+        d = f(S, n); d["changes"] = changes_generic(S, n, h); return d
+    return g
+
+
 FACTS = {
+    "drglinks": _home(f_drglinks, DRG_HOME),
+    "genderlinks": _home(f_genderlinks, GENDER_HOME),
+    "healthmarketlinks": _home(f_healthmarketlinks, HM_HOME),
+    "marketlinks": _home(f_marketlinks, ML_HOME),
+    "globalwaters": _home(f_globalwaters, GW_HOME),
+    "agrilinks": _home(f_agrilinks, AG_HOME),
+    "climatelinks": _home(f_climatelinks, CL_HOME),
+    "biodiversitylinks": _home(f_biodiversitylinks, BL_HOME),
     "urban-links": _with_changes(f_urban, URBAN_HOME),
     "land-links": _with_changes(f_land, LAND_HOME),
     "edu-links": _with_changes(f_edu, EDU_HOME),

@@ -13,9 +13,18 @@ Documents are checked to be whole (PDF end marker; not cut off at exactly 1 MiB)
 is used when the newest is not. Every copy is kept in the cache, so a second run asks the Wayback Machine for nothing.
 """
 import collections, concurrent.futures as cf, json, os, re, sys, time
-from urllib.parse import parse_qs, unquote, urljoin, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
+from urllib.parse import urljoin as _urljoin
+
+
+def urljoin(base, u, *a, **k):
+    """urllib's urljoin, but an address it cannot read (a stray "[" in a link) gives "" instead of stopping the run"""
+    try:
+        return _urljoin(base, u, *a, **k)
+    except ValueError:
+        return ""
 from bs4 import BeautifulSoup
-from .core import (DATA, DOC_EXT, JUNK, TARGET, asset_ok, css_urls, doc_ok, file_path, host_of, load_index, local_path, norm, page_ok, raw, reads_same, text_lines)
+from .core import (DATA, DOC_EXT, JUNK, TARGET, asset_ok, css_urls, keep, doc_ok, file_path, host_of, load_index, local_path, norm, page_ok, raw, reads_same, text_lines)
 from .sites import SITES
 
 WORKERS = int(os.environ.get("TSR_WORKERS", "4"))
@@ -66,6 +75,7 @@ class Resolver:
         self.extra = tuple(cfg.get("extra_hosts", ()))      # fonts, libraries and the like, taken from the Wayback Machine without the index
         self.cut = max(e["cut"] for e in cfg["editions"])
         self.since = cfg.get("since", "")        # captures before this moment belong to another site that used the address earlier
+        self.skip_hosts = tuple(cfg.get("skip_hosts", ()))      # a host name under the address that served another organisation's site
         self.by_norm = collections.defaultdict(list)
         self.by_pathq = collections.defaultdict(list)
         self.by_name = collections.defaultdict(list)
@@ -79,6 +89,8 @@ class Resolver:
                 if r["status"] != "200" or r["ts"] >= self.cut or r["length"] == 0 or r["ts"] < self.since:
                     continue
                 hh = host_of(r["url"])
+                if hh in self.skip_hosts:
+                    continue
                 if any((hh == d or hh.endswith("." + d)) and r["ts"] >= c for d, c in dcut.items()):
                     continue
                 n = norm(r["url"])
@@ -162,6 +174,7 @@ def page_candidates(cfg, ed, idx):
     skip = re.compile(cfg["skip_paths"], re.I)
     keepq = re.compile(cfg["keep_query"]) if cfg.get("keep_query") else None
     since = cfg.get("since", "")
+    skip_hosts = tuple(cfg.get("skip_hosts", ()))
     out = {}
     for key, rows in idx.items():
         if not key.startswith(ed["keyroot"] + "/"):
@@ -175,7 +188,8 @@ def page_candidates(cfg, ed, idx):
             continue
         if os.path.splitext(path)[1].lower() not in ("", ".html", ".htm", ".aspx", ".php"):
             continue                 # addresses crawlers made up from script text (".../beforeactivate._change", ".../Microsoft.XMLDOM")
-        good = [r for r in rows if r["status"] == "200" and "html" in r["mime"] and r["ts"] < ed["cut"] and r["length"] >= 1100 and r["ts"] >= since]
+        good = [r for r in rows if r["status"] == "200" and "html" in r["mime"] and r["ts"] < ed["cut"] and r["length"] >= 1100 and r["ts"] >= since
+                and not (skip_hosts and host_of(r["url"]) in skip_hosts)]
         if good:
             out[key] = good
     return out
@@ -228,7 +242,10 @@ def do_pages(cfg, idx, man):
             if b is None:
                 return key, None, tried
             path = local_path(r["url"], "text/html")
-            save(os.path.join(site_dir, "raw", "pages", ed["name"], path), b)
+            try:
+                keep(os.path.join(site_dir, "raw", "pages", ed["name"], path), b, r["ts"], r["url"])
+            except OSError:
+                return key, None, [[r["ts"], 0, "address clashes with another file's folder"]]
             rec = dict(edition=ed["name"], key=key, url=r["url"], ts=ts, asked=r["ts"], path=path, bytes=len(b), first_after=r["ts"] >= TARGET,
                        captures=len(good), tried=len(tried))
             lc = later_copy(ed, good, r["ts"], strict)
@@ -320,7 +337,11 @@ def do_files(cfg, idx, man):
             why = doc_ok(b, r["url"]) if is_doc else asset_ok(b, ext)
             if not why:
                 p = res.where(r)
-                save(os.path.join(site_dir, "raw", "files", p), b)
+                try:
+                    keep(os.path.join(site_dir, "raw", "files", p), b, r["ts"], r["url"])
+                except OSError:
+                    last = "address clashes with another file's folder"
+                    continue
                 return n, dict(path=p, url=r["url"], ts=ts, asked=r["ts"], bytes=len(b), mime=r["mime"], doc=is_doc, first_after=r["ts"] >= TARGET), ""
             last = why
         return n, None, last
@@ -366,7 +387,7 @@ def do_files(cfg, idx, man):
     docs = []
     for rows in idx.values():
         for r in rows:
-            if r["status"] == "200" and DOC_EXT.search(urlsplit(r["url"]).path) and res.holds(host_of(r["url"])) and r["ts"] < res.cut and r["ts"] >= res.since:
+            if r["status"] == "200" and DOC_EXT.search(urlsplit(r["url"]).path) and res.holds(host_of(r["url"])) and r["ts"] < res.cut and r["ts"] >= res.since and host_of(r["url"]) not in res.skip_hosts:
                 docs.append(r["url"])
                 break
     todo = pending(docs)

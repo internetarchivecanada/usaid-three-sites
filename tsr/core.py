@@ -104,6 +104,30 @@ def raw(ts, url, tries=None):
     return None, None
 
 
+def cache_file(ts, url):
+    """where raw() keeps the copy it fetched for this capture"""
+    h = hashlib.sha1(f"{ts} {url}".encode(), usedforsecurity=False).hexdigest()
+    return os.path.join(CACHE, h[:2], h)
+
+
+def keep(dst, data, ts=None, url=None):
+    """put a copy at dst: a hard link to the cached copy when that is the same bytes (one copy on disk, not two), else a new file"""
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    if ts and url:
+        src = cache_file(ts, url)
+        try:
+            if os.path.getsize(src) == len(data):
+                if os.path.lexists(dst):
+                    os.remove(dst)
+                os.link(src, dst)
+                return
+        except OSError:
+            pass
+    with open(dst + ".tmp", "wb") as f:
+        f.write(data)
+    os.replace(dst + ".tmp", dst)
+
+
 def load_index(paths):
     """urlkey -> capture rows (oldest first): ts, url (as captured), mime, status, digest, length (compressed)"""
     rows = collections.defaultdict(list)

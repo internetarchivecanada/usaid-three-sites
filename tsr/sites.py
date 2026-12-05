@@ -3,7 +3,7 @@
 WP_SKIP = (r"^/(robots\.txt|sitemap[^/]*\.xml|[^/]*sitemap[^/]*\.xml|wp-json|wp-content|wp-includes|wp-admin|wp-login\.php|feed|comments|xmlrpc\.php|cdn-cgi|search|author/admin)(/|$)"
            r"|/(feed|embed|amp|trackback)/?$|/feed/(atom|rss2?|rdf)/?$")
 DRUPAL_SKIP = (r"^/(robots\.txt|sitemap\.xml|index\.php|user|users|search|core|modules|themes|sites|libraries|profiles|vendor|admin|node/add|rss\.xml|filter|cdn-cgi|print|printpdf|printmail|site-search|system|"
-               r"views|media/oembed|entity_pager|simplesaml|saml_login|saml|autologout|session|batch|contextual|history|quickedit|editor|toolbar|comment/reply|flag|forward|"
+               r"views|media/oembed|entity_pager|simplesaml|saml_login|saml|autologout|session|batch|contextual|history|quickedit|editor|toolbar|comment|flag|forward|"
                r"403-access-denied|404-page-not-found|ajax|entity-browser|entity_reference_autocomplete|big_pipe|oembed|webform|form|cas|openid-connect|jsonapi|rest|taxonomy/term/\d+/feed)(/|$)"
                r"|/(feed|rss\.xml|edit|delete|revisions|translations|devel|ical|addtocal)/?$")
 
@@ -107,6 +107,71 @@ SITES = {
             what="USAID's website for sharing tools and resources on collaborating, learning and adapting, monitoring and evaluation (usaidlearninglab.org)",
             ended_text="The Wayback Machine's last copy of a working page of this site is from January 31, 2025; later that day it captured a page reading \"401 Authorization Required\", and from March 2025 \"502\" errors.",
             skip_paths=DRUPAL_SKIP, keep_query=r"^page=\d+$", search_path=r"^/search(/|$)", search_inputs=("keys", "search", "search_api_fulltext", "s", "keywords", "query"),
+        ),
+    }.items()},
+
+    # ------------------------------------------------------------------ eight more, added December 4, 2026: the rest of USAID's "LINKS" sites
+    # (its own footers listed thirteen; with these all thirteen are rebuilt). Same rules as the five above. Several of these
+    # addresses now show unrelated sites, so each `cut` is the moment after which nothing is used.
+    **{k: dict(v, key=k, scripts="local", storage_hosts=(), strict_pages=True, path_fallback=True, a11y=False, index_date="December 4, 2026",
+               own_hosts=(v["domain"],), index=[v["domain"] + ".cdx.tsv"],
+               extra_hosts=("fonts.googleapis.com", "fonts.gstatic.com", "ajax.googleapis.com", "use.typekit.net", "p.typekit.net", "cdnjs.cloudflare.com",
+                            "cdn.jsdelivr.net", "maxcdn.bootstrapcdn.com", "stackpath.bootstrapcdn.com", "use.fontawesome.com", "code.jquery.com", "unpkg.com"),
+               editions=[dict(name="main", prefix="", keyroot=v["keyroot"], hosts=(v["domain"],), cut=v["cut"], which=None, label="")],
+               ended=(v["cut"], "its last captured page"),
+               skip_paths=v.get("skip_paths", DRUPAL_SKIP), keep_query=v.get("keep_query", r"^page=\d+$"), search_path=r"^/(search|site-search)(/|$)",
+               search_inputs=("keys", "search", "search_api_fulltext", "s", "keywords", "query", "SearchableText", "combine"))
+       for k, v in {
+        "globalwaters": dict(
+            name="Globalwaters.org", title="Globalwaters.org, Rebuilt", domain="globalwaters.org",
+            what="USAID's water, sanitation and hygiene knowledge portal (globalwaters.org), with a resource library, stories, events and country pages",
+            ended_text="The Wayback Machine's last copy of a working page of this site is from February 3, 2025; from February 5, 2025 its captures are mostly errors, and in 2026 the address showed a page that is not USAID's.", keyroot="org,globalwaters)", cut="20250205000000",
+            since="20170801000000",     # before August 2017 the address showed a parked "under construction" page
+        ),
+        "drglinks": dict(
+            name="DRGLinks", title="DRGLinks, Rebuilt", domain="drglinks.org",
+            what="USAID's website on democracy, human rights and governance (drglinks.org), with a resource library, articles, events and training",
+            ended_text="The Wayback Machine's last copy of a working page of this site is from February 11, 2025; it holds no capture of the home page after February 7, 2025.", keyroot="org,drglinks)", cut="20250301000000",
+        ),
+        "genderlinks": dict(
+            name="GenderLinks", title="GenderLinks, Rebuilt", domain="genderlinks.org",
+            what="a website developed for USAID's Office of Gender Development to share resources on gender equality (genderlinks.org)",
+            ended_text="The Wayback Machine's last copy of a working page of this site is from May 13, 2025; its captures of the home page from February 1, 2025 to February 7, 2025 are \"Access denied\" errors.", keyroot="org,genderlinks)", cut="20250601000000",
+        ),
+        "agrilinks": dict(
+            name="Agrilinks", title="Agrilinks, Rebuilt", domain="agrilinks.org",
+            what="USAID's online community for food security and agricultural development practitioners (agrilinks.org), with blog posts, events and an activities database",
+            ended_text="The Wayback Machine's last copy of the home page is from February 3, 2025; from February 6, 2025 its captures of the home page are redirects or \"504\" errors.", keyroot="org,agrilinks)", cut="20250205000000",
+        ),
+        "marketlinks": dict(
+            name="Marketlinks", title="Marketlinks, Rebuilt", domain="marketlinks.org",
+            what="USAID's website on market systems development (marketlinks.org), with a blog, resource library, events and a value chain wiki",
+            ended_text="The Wayback Machine's last copy of the home page is from February 15, 2025; from February 19, 2025 most of its captures are \"503\" errors.", keyroot="org,marketlinks)", cut="20250301000000",
+            since="20180101000000",     # captures before 2018 are an older, different site
+        ),
+        "climatelinks": dict(
+            name="Climatelinks", title="Climatelinks, Rebuilt", domain="climatelinks.org",
+            what="USAID's knowledge portal for climate and development practitioners (climatelinks.org)",
+            ended_text="The Wayback Machine's last copy of the home page is from February 3, 2025.", keyroot="org,climatelinks)", cut="20250211000000",
+            since="20170101000000",
+            # millions of captured addresses are filter combinations ("/blog/field_blog_author/x/field_resource_country/y/feeds/blog.xml"), not pages
+            skip_paths=DRUPAL_SKIP + r"|/field_[a-z_]+/|/feeds?/|/ajax/|/views/",
+        ),
+        "biodiversitylinks": dict(
+            name="BiodiversityLinks", title="BiodiversityLinks, Rebuilt", domain="biodiversitylinks.org",
+            what="USAID's website for biodiversity conservation programming (biodiversitylinks.org), with a library, project pages and stories",
+            ended_text="The Wayback Machine's last copy of the home page is from February 2, 2025; its later captures are \"401 Unauthorized\" or forwards.", keyroot="org,biodiversitylinks)", cut="20250215000000",
+            since="20210101000000",
+            # a Plone site: every item also answered at ".../view", ".../image_view_fullscreen" and "@@..." addresses that repeat the same page
+            skip_paths=DRUPAL_SKIP + r"|/(view|image_view_fullscreen|folder_listing|folder_summary_view|sitemap|contact-info|accessibility-info|login|sendto_form)$|/@@|/\+\+|/images-delete/|/style-guide",
+            keep_query="",
+        ),
+        "healthmarketlinks": dict(
+            name="HealthMarketLinks", title="HealthMarketLinks, Rebuilt", domain="healthmarketlinks.org",
+            what="a USAID-hosted website for sharing learning on health market development (healthmarketlinks.org), with pages on FHM Engage, highlights and a resource library",
+            ended_text="From April 2025 the Wayback Machine's captures of this address show another organisation's website (ARNEC); only copies of USAID's site from before April 1, 2025 are used.", keyroot="org,healthmarketlinks)", cut="20250401000000",
+            since="20240101000000",
+            skip_hosts=("www.healthmarketlinks.org",),      # in 2024 the www name served another organisation's site (ARNEC); USAID's site was on the bare name
         ),
     }.items()},
 }
