@@ -455,7 +455,7 @@ FACTS = {
     "marketlinks": _home(f_marketlinks, ML_HOME),
     "globalwaters": _home(f_globalwaters, GW_HOME),
     "agrilinks": _home(f_agrilinks, AG_HOME),
-    **{k: _home(f_usaid_host, "") for k in ("albania", "ukraine", "georgia", "moldova", "kenya", "sa", "haiti", "philippines", "afghanistan", "belarus", "partnerships", "aidsfree", "procurement")},
+    **{k: _home(f_usaid_host, "") for k in ("albania", "ukraine", "georgia", "moldova", "kenya", "sa", "haiti", "philippines", "afghanistan", "belarus", "partnerships", "aidsfree", "procurement", "senegal", "centralasia", "russia", "indonesia", "romania", "brazil", "timor-leste", "bulgaria", "colombia", "armenia", "vietnam", "eastafrica", "macedonia")},
     "healthpolicyplus": _home(f_healthpolicyplus, HPP_HOME),
     "k4health": _home(f_k4health, K4_HOME),
     "advancingnutrition": _home(f_advancingnutrition, AN_HOME),

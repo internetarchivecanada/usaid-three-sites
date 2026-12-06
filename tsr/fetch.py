@@ -24,7 +24,7 @@ def urljoin(base, u, *a, **k):
     except ValueError:
         return ""
 from bs4 import BeautifulSoup
-from .core import (DATA, DOC_EXT, JUNK, TARGET, asset_ok, css_urls, keep, doc_ok, file_path, host_of, load_index, local_path, norm, page_ok, raw, reads_same, text_lines)
+from .core import (DATA, DOC_EXT, JUNK, TARGET, asset_ok, css_urls, keep, doc_ok, file_path, host_of, load_index, local_path, norm, page_ok, raw, strip_sess, reads_same, text_lines)
 from .sites import SITES
 
 WORKERS = int(os.environ.get("TSR_WORKERS", "4"))
@@ -409,6 +409,45 @@ def do_files(cfg, idx, man):
     json.dump(man, open(os.path.join(site_dir, "manifest.json"), "w"))
 
 
+def do_pdfs(cfg, idx, man):
+    """PDFs served from a handler address (Document.aspx?Id=61, /proxy/Document.93.aspx) rather than a .pdf name: the index
+    labels them application/pdf. Addresses are compared without the session code; the newest whole PDF is kept under docs/."""
+    site_dir = os.path.join(DATA, cfg["key"])
+    res = Resolver(cfg, idx)
+    sess = man.setdefault("sessrefs", {})
+    groups = {}
+    for rows in idx.values():
+        for r in rows:
+            if r["status"] == "200" and r["mime"].split(";")[0].strip().lower() == "application/pdf" and not DOC_EXT.search(urlsplit(r["url"]).path) \
+                    and res.holds(host_of(r["url"])) and r["ts"] < res.cut and r["ts"] >= res.since and host_of(r["url"]) not in res.skip_hosts:
+                groups.setdefault(norm(strip_sess(r["url"])), []).append(r)
+    todo = [(k, sorted(v, key=lambda r: r["ts"], reverse=True)) for k, v in groups.items() if k not in sess]
+    print(cfg["key"], "PDFs at handler addresses:", len(groups), "to fetch:", len(todo), flush=True)
+
+    def one(item):
+        k, rows = item
+        for r in rows[:8]:
+            b, ts = raw(r["ts"], r["url"])
+            if b is not None and b[:1024].find(b"%PDF-") >= 0 and not doc_ok(b, "x.pdf"):
+                p = "docs/" + file_path(strip_sess(r["url"]), "application/pdf").lstrip("/")
+                if not p.lower().endswith(".pdf"):
+                    p += ".pdf"
+                keep(os.path.join(site_dir, "raw", "files", p), b, r["ts"], r["url"])
+                return k, dict(path=p, url=strip_sess(r["url"]), ts=ts, asked=r["ts"], bytes=len(b), mime="application/pdf", doc=True, first_after=False), ""
+        return k, None, "no whole PDF in the newest captures"
+    with cf.ThreadPoolExecutor(WORKERS) as ex:
+        for i, (k, rec, why) in enumerate(ex.map(one, todo)):
+            if rec:
+                sess[k] = rec["path"]
+                man["files"][rec["path"]] = rec
+            else:
+                man["file_failures"][k] = dict(url="http://" + k, why=why)
+            if (i + 1) % 100 == 0:
+                print("  ", i + 1, "of", len(todo), flush=True)
+    json.dump(man, open(os.path.join(site_dir, "manifest.json"), "w"))
+    print(cfg["key"], "handler PDFs held:", len(sess), flush=True)
+
+
 def main(site, phases=("pages", "files")):
     cfg = SITES[site]
     idx = load_index([os.path.join(DATA, "index", f) for f in cfg["index"]])
@@ -423,6 +462,8 @@ def main(site, phases=("pages", "files")):
     if "files" in phases:
         do_files(cfg, idx, man)
         print("files held:", len(man["files"]), "not held:", len(man["file_failures"]), flush=True)
+    if "pdfs" in phases:
+        do_pdfs(cfg, idx, man)
     print("done in %.0f min" % ((time.time() - t0) / 60))
 
 

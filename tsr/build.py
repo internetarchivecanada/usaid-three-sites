@@ -17,7 +17,7 @@ def urljoin(base, u, *a, **k):
         return ""
 from bs4 import BeautifulSoup
 from . import rebuilt_strip
-from .core import DATA, HERE, TARGET, css_sub, day, host_of, load_index, norm, utc
+from .core import DATA, HERE, TARGET, css_sub, day, host_of, load_index, norm, strip_sess, utc
 from .sites import SITES
 
 WB = "https://web.archive.org/web/{ts}/{url}"
@@ -164,7 +164,7 @@ class Site:
             return u
         n = norm(full)
         h = host_of(full)
-        p = self.refs.get(n)
+        p = self.refs.get(n) or self.man.get("sessrefs", {}).get(norm(strip_sess(full)))
         if p:
             return self.base + p + frag
         if not self.is_own(h):

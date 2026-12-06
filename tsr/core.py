@@ -155,6 +155,14 @@ def norm(u):
     return host + path + ("?" + q if q else "")
 
 
+SESS = re.compile(r"/\([sfa]\([a-z0-9]+\)\)(?=/)", re.I)
+
+
+def strip_sess(u):
+    """an address without ASP.NET's cookieless session code ("/(S(abc123))/"), which differs for every visitor"""
+    return SESS.sub("", u)
+
+
 def host_of(u):
     try:
         return (urlsplit(u).hostname or "").lower()
