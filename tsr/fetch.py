@@ -65,6 +65,9 @@ def save(path, data):
         f.write(data)
 
 
+VERCSS = re.compile(r"/css/\d+/(?=[^/]+\.css$)", re.I)
+
+
 class Resolver:
     """finds the capture of an image, style sheet, font, script or document that a page asks for"""
 
@@ -83,6 +86,8 @@ class Resolver:
         self.by_path = collections.defaultdict(list)
         self.by_stem = collections.defaultdict(list)      # a picture's path without its "-300x200" size ending -> every saved size of it
         self.path_fallback = bool(cfg.get("path_fallback"))
+        self.by_verpath = collections.defaultdict(list)    # Sitefinity style sheets: /Css/<version number>/site.css -> every captured version of it
+        self.versioned_css = bool(cfg.get("versioned_css"))
         dcut = cfg.get("domain_cuts", {})
         for rows in idx.values():
             for r in rows:
@@ -101,6 +106,8 @@ class Resolver:
                 if self.family(h):
                     self.by_pathq[n.split("/", 1)[1] if "/" in n else ""].append(r)
                     sp = urlsplit(r["url"])
+                    if self.versioned_css and VERCSS.search(sp.path):
+                        self.by_verpath[VERCSS.sub(r"/css/#/", sp.path.lower())].append(r)
                     if self.path_fallback and SIZED.search(sp.path) is not None:
                         self.by_stem[stem_of(n.split("?")[0])].append(r)
                     if self.path_fallback and "?" in n and re.search(r"\.(css|js|png|jpe?g|gif|svg|webp|woff2?|ttf|ico)$", sp.path, re.I):
@@ -148,6 +155,9 @@ class Resolver:
                             return int(m.group(2)) if m and m.group(2) else 10 ** 6
                         others = sorted(self.by_stem.get(stem_of(bare), []), key=lambda r: (width(r) < want, abs(width(r) - want), -int(r["ts"])))
                         groups.append(others)
+            if self.versioned_css and self.family(h) and VERCSS.search(sp.path):
+                # this version of the style sheet was never captured: the same file as captured under another version number
+                groups.append(self.by_verpath.get(VERCSS.sub(r"/css/#/", sp.path.lower()), []))
             if h in self.storage:
                 groups.append(self.by_name.get(unquote(sp.path).rsplit("/", 1)[-1].lower(), []))
         out, seen = [], set()
