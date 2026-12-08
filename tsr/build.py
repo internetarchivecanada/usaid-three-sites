@@ -6,7 +6,7 @@ Reads data/<site>/manifest.json and raw/; writes public (or $TSR_PUBLIC) as the 
 with Pagefind. Needs TSR_BASE (default /<site>/) to be the path the site is served under.
 """
 import collections, hashlib, html, json, os, re, shutil, subprocess, sys, time
-from urllib.parse import quote, urlsplit
+from urllib.parse import parse_qsl, quote, urlsplit
 from urllib.parse import urljoin as _urljoin
 
 
@@ -298,8 +298,20 @@ class Site:
                 t.decompose()
         for t in soup.find_all("iframe"):
             if t.get("src") and urlsplit(urljoin(url, t.get("src") or "")).scheme in ("http", "https"):
-                a = soup.new_tag("a", href=self.rewrite(t["src"], url, ed, pk))
-                a.string = "Open the embedded content (%s)" % (t.get("title") or "frame")
+                src = urljoin(url, t["src"])
+                sp = urlsplit(src)
+                label = "Open the embedded content (%s)" % (t.get("title") or "frame")
+                yt = sp.netloc.lower().replace("www.", "") in ("youtube.com", "youtube-nocookie.com") and sp.path.startswith("/embed/")
+                if yt and sp.path.rstrip("/").endswith("/videoseries") and "list=" in sp.query:
+                    # an embedded playlist cannot play from a copy; the saved copy of the playlist page itself can be read
+                    pl = [v for k, v in parse_qsl(sp.query) if k == "list"][0]
+                    src = "https://www.youtube.com/playlist?list=" + pl
+                    label = "Open the YouTube playlist (saved copy of its page; the videos may not play)"
+                elif yt:
+                    label = "Open the YouTube video (saved copy; it may not play)"
+                a = soup.new_tag("a", href=self.rewrite(src, url, ed, pk))
+                a["data-tsr-kept"] = "1"  # already rewritten; the pass below must not wrap it a second time
+                a.string = label
                 t.replace_with(a)
         for t in soup.find_all(True):
             if t.get("data-tsr-kept"):
