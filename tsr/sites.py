@@ -1,5 +1,7 @@
 """The three sites and what is different about each. Everything else is shared."""
 
+from .core import utc
+
 WP_SKIP = (r"^/(robots\.txt|sitemap[^/]*\.xml|[^/]*sitemap[^/]*\.xml|wp-json|wp-content|wp-includes|wp-admin|wp-login\.php|feed|comments|xmlrpc\.php|cdn-cgi|search|author/admin)(/|$)"
            r"|/(feed|embed|amp|trackback)/?$|/feed/(atom|rss2?|rdf)/?$")
 DRUPAL_SKIP = (r"^/(robots\.txt|sitemap\.xml|index\.php|user|users|search|core|modules|themes|sites|libraries|profiles|vendor|admin|node/add|rss\.xml|filter|cdn-cgi|print|printpdf|printmail|site-search|system|"
@@ -336,3 +338,50 @@ SITES = {
     }.items()},
 }
 
+
+# ------------------------------------------------------------------ what the banner says about how each of these sites ended
+# Observed December 23, 2026 in the Wayback Machine's home page captures (bare address, and the home address where a
+# site has one). Say only what was seen; a site with no entry here or above gets no claim about what came after.
+HOME_FORWARDS = {      # first capture seen as a forward, and where it went; no later capture of a page was seen
+    "albania": ("20140328025136", "www.usaid.gov/albania"),
+    "ukraine": ("20131020234323", "www.usaid.gov/where-we-work/europe-and-eurasia/ukraine"),
+    "georgia": ("20131020041129", "www.usaid.gov/where-we-work/europe-and-eurasia/georgia"),
+    "moldova": ("20131205150219", "www.usaid.gov/where-we-work/europe-and-eurasia/moldova"),
+    "kenya": ("20131108114745", "www.usaid.gov/kenya"),
+    "sa": ("20140115025751", "www.usaid.gov/southern-africa-regional"),
+    "haiti": ("20140115025752", "www.usaid.gov/where-we-work/latin-american-and-caribbean/haiti"),
+    "philippines": ("20131104202908", "www.usaid.gov/philippines"),
+    "afghanistan": ("20131111231910", "www.usaid.gov/afghanistan"),
+    "belarus": ("20140330173949", "www.usaid.gov/where-we-work/europe-and-eurasia/belarus"),
+    "procurement": ("20230702071044", "www.usaid.gov/procurement-announcements"),
+    "senegal": ("20131025210535", "www.usaid.gov/senegal"),
+    "centralasia": ("20131025232403", "www.usaid.gov/where-we-work/asia/"),
+    "russia": ("20130215030913", "www.usaid.gov/where-we-work/europe-and-eurasia/russia"),
+    "indonesia": ("20131023184637", "www.usaid.gov/indonesia"),
+    "brazil": ("20131031022322", "www.usaid.gov/where-we-work/latin-american-and-caribbean/brazil"),
+    "timor-leste": ("20131110033313", "www.usaid.gov/where-we-work/asia/timor-leste"),
+    "bulgaria": ("20140823163503", "www.usaid.gov/"),
+    "colombia": ("20131202205533", "www.usaid.gov/where-we-work/latin-american-and-caribbean/colombia"),
+    "armenia": ("20140331152432", "www.usaid.gov/where-we-work/europe-and-eurasia/armenia"),
+    "vietnam": ("20140327221232", "www.usaid.gov/where-we-work/asia/vietnam"),
+    "eastafrica": ("20130827195804", "www.usaid.gov/east-africa-regional"),
+    "macedonia": ("20131020182620", "www.usaid.gov/where-we-work/europe-and-eurasia/macedonia"),
+}
+HOME_LAST = {          # last capture of the home page; the capture index held none after it
+    "romania": "20100527190334",
+    "aidsfree": "20191216073353",
+    "partnerships": "20210518175917",
+}
+HOME_NOTICE = {        # first capture showing USAID's maintenance notice
+    "prosperafrica": "20250201015245",
+    "childreninadversity": "20250201010916",
+}
+for _k, (_ts, _to) in HOME_FORWARDS.items():
+    SITES[_k]["ended_text"] = ("The Wayback Machine's captures of %s's home page from %s on are forwards to other addresses, "
+                               "the first of them to %s." % (SITES[_k]["domain"], utc(_ts), _to))
+for _k, _ts in HOME_LAST.items():
+    SITES[_k]["ended_text"] = ("The Wayback Machine's last copy of %s's home page is from %s; on December 23, 2026 it held "
+                               "no later capture of that page." % (SITES[_k]["domain"], utc(_ts)))
+for _k, _ts in HOME_NOTICE.items():
+    SITES[_k]["ended_text"] = ("On %s the Wayback Machine captured, at this site's home page, a notice from USAID saying "
+                               "the site is undergoing maintenance." % utc(_ts))

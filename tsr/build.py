@@ -261,7 +261,7 @@ class Site:
             return self.cfg["ended_text"]
         if self.key == "workwithusaid":
             return "The Wayback Machine's last capture of a page on this site is from %s; it holds no notice or error page after that." % utc("20250203121256")
-        return "From %s the Wayback Machine holds, at this site's home page, only a notice from USAID saying the site is undergoing maintenance." % utc(ts)
+        return "This copy uses captures from before %s." % utc(ts)
 
     def rewrite_page(self, rec, ed):
         src = os.path.join(self.dir, "raw", "pages", ed["name"], rec["path"])
