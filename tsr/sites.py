@@ -299,6 +299,7 @@ SITES = {
                         what="the website of the USAID mission in Vietnam (vietnam.usaid.gov)",
                         keep_query=r"^(q=node/\d+|q=taxonomy/term/\d+|page=\d+|page=\d+&q=taxonomy/term/\d+)$"),
         "eastafrica": dict(name="USAID/East Africa", title="USAID/East Africa, Rebuilt", domain="eastafrica.usaid.gov", keyroot="gov,usaid,eastafrica)", home="gov,usaid,eastafrica)/en/home", versioned_css=True, cut="20130724000000",
+                           search_once=True, search_glob="**/*.{html,htm,aspx,HTML,HTM,ASPX}", title_from=("title",), title_strip=r"\s*\|\s*USAID East Africa Regional Mission$",
                            what="the website of USAID/East Africa (eastafrica.usaid.gov)"),
         "macedonia": dict(name="USAID/Macedonia", title="USAID/Macedonia, Rebuilt", domain="macedonia.usaid.gov", keyroot="gov,usaid,macedonia)", cut="20131006000000",
                           what="the website of the USAID mission in Macedonia (macedonia.usaid.gov), with many reports as PDF files"),

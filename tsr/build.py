@@ -356,7 +356,9 @@ class Site:
             lazy_to_plain(soup)
         for form in soup.find_all("form"):
             box = [i for i in form.find_all("input") if i.get("name") in self.search_inputs and (i.get("type") or "text").lower() in ("text", "search")]
-            if box and len(form.get_text(" ", strip=True)) > 2000:
+            # ASP.NET wraps the whole page in one form, however short the page is
+            wide = len(form.get_text(" ", strip=True)) > 2000 or form.find("input", attrs={"name": "__VIEWSTATE"}) is not None
+            if box and wide:
                 form.name = "div"          # page-wide form (ASP.NET): Pagefind skips the inside of a form tag
                 for a in ("action", "method", "enctype"):
                     form.attrs.pop(a, None)
@@ -375,7 +377,7 @@ class Site:
                 for i in form.find_all("input", attrs={"type": "hidden"}):
                     i.decompose()
             else:
-                if len(form.get_text(" ", strip=True)) > 2000:
+                if wide:
                     form.name = "div"      # a page-wide form (ASP.NET): Pagefind skips the inside of a form tag
                     for a in ("action", "method", "enctype"):
                         form.attrs.pop(a, None)
