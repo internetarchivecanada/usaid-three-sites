@@ -16,7 +16,7 @@ def urljoin(base, u, *a, **k):
     except ValueError:
         return ""
 from bs4 import BeautifulSoup
-from . import rebuilt_strip
+from . import rebuilt_strip, xmlmenus
 from .core import DATA, HERE, TARGET, css_sub, day, host_of, load_index, norm, strip_sess, utc
 from .sites import SITES
 
@@ -222,6 +222,21 @@ class Site:
                          self.edition_links(ed)))
         return '<div id="tsr-banner" data-pagefind-ignore><div class="in">%s</div></div>' % "".join(parts)
 
+    def search_title(self, soup, body):
+        """the title a search result shows, for sites whose pages all carry the same first heading (cfg title_from)"""
+        if body is None:
+            return
+        for selector in self.cfg.get("title_from", ()):
+            for t in soup.select(selector):
+                text = " ".join(t.get_text(" ", strip=True).split())
+                text = re.sub(self.cfg.get("title_strip", r"(?!)"), "", text).strip()
+                if text and "\u00bb" not in text and not text.startswith(("You are Here", "Connect with us")):
+                    span = soup.new_tag("span", hidden="")
+                    span["data-pagefind-meta"] = "title"
+                    span.string = text
+                    body.insert(0, span)
+                    return
+
     def edition_links(self, ed):
         """links between the editions of a site that has more than one"""
         out = ""
@@ -313,6 +328,8 @@ class Site:
                 a["data-tsr-kept"] = "1"  # already rewritten; the pass below must not wrap it a second time
                 a.string = label
                 t.replace_with(a)
+        if self.cfg.get("xml_menus"):
+            xmlmenus.draw(soup, self.key, url)
         for t in soup.find_all(True):
             if t.get("data-tsr-kept"):
                 del t["data-tsr-kept"]
@@ -370,6 +387,7 @@ class Site:
             main["data-pagefind-body"] = ""
         elif soup.body:
             soup.body["data-pagefind-body"] = ""
+        self.search_title(soup, main or soup.body)
         if soup.head is None:
             soup.html.insert(0, soup.new_tag("head")) if soup.html else None
         if soup.head is not None:
@@ -453,6 +471,29 @@ def write(path, text):
         f.write(text)
 
 
+def index_each_text_once(root):
+    """Keep one of each set of pages with the same text in the search index (the same article reached by several
+    addresses of the site's own). The other pages stay in the archive; they only lose Pagefind's mark."""
+    mark = ' data-pagefind-body=""'
+    seen = set()
+    pages = [os.path.join(d, f) for d, _, fs in os.walk(root) for f in fs if f.lower().endswith((".html", ".htm", ".aspx"))]
+    for path in sorted(pages, key=lambda x: (len(x), x)):
+        with open(path, encoding="utf-8", errors="surrogateescape") as fh:
+            text = fh.read()
+        if mark not in text:
+            continue
+        body = BeautifulSoup(text, "html.parser").find(attrs={"data-pagefind-body": True})
+        if body is None:
+            continue
+        for t in body.select("#tsr-banner, #tsr-foot, #ur-strip, script, style"):
+            t.decompose()
+        words = " ".join(body.get_text(" ").split())
+        if words in seen:
+            with open(path, "w", encoding="utf-8", errors="surrogateescape") as fh:
+                fh.write(text.replace(mark, "", 1))
+        seen.add(words)
+
+
 def main(key):
     S = Site(key)
     nxt = S.public + ".next"
@@ -501,8 +542,10 @@ def main(key):
         json.dump(dict(S.man, pages=dict(S.man["pages"], **{"main|" + S.cfg["editions"][0]["keyroot"] + "/": S.old_home})), open(os.path.join(S.dir, "manifest.json"), "w"))
     from .pages import generate
     generate(S, nxt)
+    if S.cfg.get("search_once"):
+        index_each_text_once(nxt)
     subprocess.run([sys.executable, "-m", "pagefind", "--site", nxt, "--exclude-selectors", "#tsr-banner", "--exclude-selectors", "#tsr-foot",
-                    "--exclude-selectors", "#ur-strip", "--force-language", "en", "--glob", "**/*.{html,htm,HTML,HTM}"], check=True)
+                    "--exclude-selectors", "#ur-strip", "--force-language", "en", "--glob", S.cfg.get("search_glob", "**/*.{html,htm,HTML,HTM}")], check=True)
     if os.path.exists(S.public):
         shutil.rmtree(S.public + ".old", ignore_errors=True)
         os.rename(S.public, S.public + ".old")

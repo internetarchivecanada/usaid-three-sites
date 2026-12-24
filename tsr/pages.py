@@ -134,6 +134,10 @@ class Pages:
             common += ("<li><b>Style sheets.</b> %s asked for style sheets that the Wayback Machine never captured. Each is shown with the site's own style sheets from the nearest date "
                        "that were captured, and its notice says so; its layout may differ a little from the original.</li>" % pl(borrowed, "page copy").replace("copys", "copies"))
         common += ('<li>Addresses that pages link to but that the Wayback Machine never saved are listed under "Not in this copy" on the <a href="%s_archive/files/#missing">Files</a> page.</li>' % S.base)
+        if c.get("xml_menus"):
+            common += ("<li><b>Menus, programs list and footer links.</b> The original site drew these in the visitor's browser from its own data files, using style "
+                       "files that the Wayback Machine never saved. They are written into each page here from the data files as captured on February 16, 2013, "
+                       "so their layout may differ a little from the original.</li>")
         lines.append("<h2>What is missing or cut short</h2><ul>%s%s</ul>%s" % (facts["missing"], common, other))
         lines.append("<h2>What changed in the last days</h2>%s" % facts["changes"])
         lines.append("<h2>How it was built</h2><p>A Python program reads the Wayback Machine's capture index for the site, picks and checks a copy of every page, document and "

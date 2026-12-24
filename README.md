@@ -57,6 +57,14 @@ files are pulled with `cdx_pull.py` into `~/tmp/usaid-five/index` on the studio 
 
 `TSR_TRIES` and `TSR_TIMEOUT` limit how long one copy is waited for.
 
+## Egypt, El Salvador and Nepal (added December 23, 2026)
+
+The same steps, with per-site settings in `tsr/sites.py`: `title_from` / `title_strip` (where a search result takes its
+title), `search_once` (one search entry for each distinct text), `search_glob` (Egypt's pages are `.aspx`), `ended_text`,
+and for Nepal a `skip_paths` rule for looping addresses that all served the same page. Egypt drew its menus, programs
+list and footer in the browser from its own XML files, with XSL files that the Wayback Machine never saved:
+`tsr/xmlmenus.py` writes the same entries into the pages from the XML captures kept in `tsr/extra/egypt/`.
+
 ## Deploying
 
 A deploy follows DEPLOY.md in the waybacklabs repo. Each service in `/opt/services/<name>` is a checkout of this
