@@ -16,7 +16,7 @@ def urljoin(base, u, *a, **k):
     except ValueError:
         return ""
 from bs4 import BeautifulSoup
-from . import rebuilt_strip, xmlmenus
+from . import a11y, rebuilt_strip, xmlmenus
 from .core import DATA, HERE, TARGET, css_sub, day, host_of, load_index, norm, strip_sess, utc
 from .sites import SITES
 
@@ -389,6 +389,7 @@ class Site:
             main["data-pagefind-body"] = ""
         elif soup.body:
             soup.body["data-pagefind-body"] = ""
+        lang = a11y.fix(soup) if self.cfg.get("repair_access") else None
         self.search_title(soup, main or soup.body)
         if soup.head is None:
             soup.html.insert(0, soup.new_tag("head")) if soup.html else None
@@ -408,9 +409,15 @@ class Site:
                 # pages laid out entirely with absolute positions have no height of their own: give the box the height of what is in it
                 soup.body.append(BeautifulSoup("<script>(function(){function f(){var w=document.getElementById('tsr-page');if(!w)return;var t=w.getBoundingClientRect().top+window.scrollY,m=0;w.querySelectorAll('*').forEach(function(e){var b=e.getBoundingClientRect().bottom+window.scrollY;if(b>m)m=b});w.style.minHeight=Math.ceil(m-t)+'px'}window.addEventListener('load',f);window.addEventListener('resize',f)})();</script>", "html.parser"))
         if soup.body:
-            soup.body.insert(0, BeautifulSoup(self.banner(ed, rec), "html.parser"))
-            soup.body.insert(0, BeautifulSoup(rebuilt_strip.html(self.key), "html.parser"))
-            soup.body.append(BeautifulSoup(self.footer(), "html.parser"))
+            added = [BeautifulSoup(rebuilt_strip.html(self.key), "html.parser"), BeautifulSoup(self.banner(ed, rec), "html.parser"),
+                     BeautifulSoup(self.footer(), "html.parser")]
+            if lang and not lang.lower().startswith("en"):
+                for part in added:                 # our own bar, notice and footer are in English
+                    for t in part.find_all(True, recursive=False):
+                        t["lang"] = "en"
+            soup.body.insert(0, added[1])
+            soup.body.insert(0, added[0])
+            soup.body.append(added[2])
         out = str(soup)
         if strict:
             # a few pages carry a second "</head>" further down (land-links.org's home page holds a whole second document);

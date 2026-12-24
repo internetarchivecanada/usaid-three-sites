@@ -317,19 +317,19 @@ SITES = {
                search_inputs=("keys", "search", "search_api_fulltext", "s", "keywords", "query", "q", "searchtext"),
                scripts_off=v.get("scripts_off", False))
        for k, v in {
-        "egypt": dict(name="USAID/Egypt", title="USAID/Egypt, Rebuilt", domain="egypt.usaid.gov", keyroot="gov,usaid,egypt)", home="gov,usaid,egypt)/en/pages/default.aspx",
+        "egypt": dict(repair_access=True, name="USAID/Egypt", title="USAID/Egypt, Rebuilt", domain="egypt.usaid.gov", keyroot="gov,usaid,egypt)", home="gov,usaid,egypt)/en/pages/default.aspx",
                       cut="20131011000000", since="20110101000000",    # before 2011 the bare address showed a business procurement site
                       search_once=True, title_from=("title",),
                    ended_text="The Wayback Machine's captures of egypt.usaid.gov from October 26, 2013, 02:32 UTC show the address forwarding to www.usaid.gov/egypt.",
                    what="the website of the USAID mission in Egypt (egypt.usaid.gov)",
                       xml_menus=True, search_glob="**/*.{html,htm,aspx,HTML,HTM,ASPX}",
         skip_paths=OLD_SKIP + r"|/(_vti_bin|_layouts)(/|$)|/goodbye\.htm"),
-        "elsalvador": dict(name="USAID/El Salvador", title="USAID/El Salvador, Rebuilt", domain="elsalvador.usaid.gov", keyroot="gov,usaid,elsalvador)", cut="20130728000000",
+        "elsalvador": dict(repair_access=True, name="USAID/El Salvador", title="USAID/El Salvador, Rebuilt", domain="elsalvador.usaid.gov", keyroot="gov,usaid,elsalvador)", cut="20130728000000",
                            fix_height=True, search_once=True, title_from=("title", "h1, h2, h3"), title_strip=r"^(USAID/El Salvador (Newsroom|Noticias)\.?|Untitled Document$)",
                    ended_text="The Wayback Machine's captures of elsalvador.usaid.gov from March 30, 2014, 22:59 UTC show the address forwarding to www.usaid.gov/el-salvador.",
                    what="the website of the USAID mission in El Salvador (elsalvador.usaid.gov), in Spanish and English",
                            keep_query=r"^(?:(?:categoria|seccion|noticia|idi|filtrar|year|contenido|album|titular|video|pagenum_rs\w+|totalrows_rs\w+)=[^&]*&?)+$"),
-        "nepal": dict(name="USAID/Nepal", title="USAID/Nepal, Rebuilt", domain="nepal.usaid.gov", keyroot="gov,usaid,nepal)", cut="20121205000000",
+        "nepal": dict(repair_access=True, name="USAID/Nepal", title="USAID/Nepal, Rebuilt", domain="nepal.usaid.gov", keyroot="gov,usaid,nepal)", cut="20121205000000",
                       search_once=True, title_from=(".contentheading", ".componentheading", "h3", "title"),
                    skip_paths=OLD_SKIP + r"|/(_vti_bin|_layouts|plugins)(/|$)|(/index\.php){2,}|index\.php/.+/index\.php",
                    ended_text="The Wayback Machine's captures of nepal.usaid.gov from February 13, 2013, 22:06 UTC show the address forwarding to www.usaid.gov/where-we-work/asia/nepal.",
