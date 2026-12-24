@@ -322,7 +322,7 @@ SITES = {
                       xml_menus=True, search_glob="**/*.{html,htm,aspx,HTML,HTM,ASPX}",
         skip_paths=OLD_SKIP + r"|/(_vti_bin|_layouts)(/|$)|/goodbye\.htm"),
         "elsalvador": dict(name="USAID/El Salvador", title="USAID/El Salvador, Rebuilt", domain="elsalvador.usaid.gov", keyroot="gov,usaid,elsalvador)", cut="20130728000000",
-                           search_once=True, title_from=("title", "h1, h2, h3"), title_strip=r"^(USAID/El Salvador (Newsroom|Noticias)\.?|Untitled Document$)",
+                           fix_height=True, search_once=True, title_from=("title", "h1, h2, h3"), title_strip=r"^(USAID/El Salvador (Newsroom|Noticias)\.?|Untitled Document$)",
                    ended_text="The Wayback Machine's captures of elsalvador.usaid.gov from March 30, 2014, 22:59 UTC show the address forwarding to www.usaid.gov/el-salvador.",
                    what="the website of the USAID mission in El Salvador (elsalvador.usaid.gov), in Spanish and English",
                            keep_query=r"^(?:(?:categoria|seccion|noticia|idi|filtrar|year|contenido|album|titular|video|pagenum_rs\w+|totalrows_rs\w+)=[^&]*&?)+$"),
