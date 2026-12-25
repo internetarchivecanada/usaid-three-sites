@@ -88,6 +88,18 @@ usaidlandtenure.net, actntdswest.org, c-changeprogram.org and qaproject.org. Cut
 `reject` pattern skips copies carrying inserted spam links (used for satradehub.org). namibia.usaid.gov is not here (its
 copies are main usaid.gov pages); montenegro.usaid.gov's pages mostly repeat serbia.usaid.gov's.
 
+## Thirty more sites (added December 25, 2026)
+
+The USAID missions in Sri Lanka, Bolivia, Madagascar, Peru, Mali, Bosnia and Herzegovina, Tanzania, Ghana, Zambia,
+Croatia, Lebanon, Uganda and Rwanda, the Regional Center for Southern Africa, USAID/Albania's projects site, the PVO
+Registry, TraiNet help, the Africa success stories and photo library, ICT@USAID, USAID Forward, the 50th anniversary,
+hurricane relief, Global Health IQCs and 5th Birthday sites (all *.usaid.gov), and africanstrategies4health.org,
+stoppingassuccess.org, swpwater.org, usaidlea.org and ccmcentral.com. Cut-offs are in `tsr/sites.py`.
+selfreliance.usaid.gov is not here: its saved pages are empty shells. Some mission style sheets were never captured.
+
+The builder now gives a page with no `<head>` or `<body>` a skeleton for our bar and notice (`Site.whole`), ignores an
+empty box named "main" when marking text for search, and drops a bare script address that would block its numbered pages.
+
 ## Deploying
 
 A deploy follows DEPLOY.md in the waybacklabs repo. Each service in `/opt/services/<name>` is a checkout of this

@@ -15,7 +15,7 @@ def urljoin(base, u, *a, **k):
         return _urljoin(base, u, *a, **k)
     except ValueError:
         return ""
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, Doctype
 from bs4.dammit import EncodingDetector
 from . import a11y, rebuilt_strip, xmlmenus
 from .core import DATA, HERE, TARGET, css_sub, day, host_of, load_index, norm, strip_sess, utc
@@ -267,10 +267,35 @@ class Site:
             return "The Wayback Machine's last capture of a page on this site is from %s; it holds no notice or error page after that." % utc("20250203121256")
         return "This copy uses captures from before %s." % utc(ts)
 
+    @staticmethod
+    def whole(soup):
+        """Some old pages have no <head> or no <body>, and our bar and notice would have nowhere to go. Give those a
+        skeleton: head material stays in front, everything else becomes the body. Complete pages are left as they are."""
+        stray = soup.html is not None and any(getattr(c, "name", None) not in (None, "head", "body") for c in soup.html.children)
+        if soup.find("frameset") or (soup.head is not None and soup.body is not None and not stray):
+            return soup
+        new = BeautifulSoup("<!DOCTYPE html><html><head></head><body></body></html>", "html.parser")
+        def take(node):
+            for child in list(node.children):
+                name = getattr(child, "name", None)
+                if isinstance(child, Doctype):
+                    continue
+                if name in ("html", "head"):
+                    take(child)
+                elif name == "body":
+                    new.body.attrs.update(child.attrs)
+                    take(child)
+                elif name in ("title", "meta", "link", "style", "base") and not new.body.find(True):
+                    new.head.append(child.extract())
+                else:
+                    new.body.append(child.extract())
+        take(soup)
+        return new
+
     def rewrite_page(self, rec, ed):
         src = os.path.join(self.dir, "raw", "pages", ed["name"], rec["path"])
         with open(src, "rb") as fh:
-            soup = BeautifulSoup(as_text(fh.read()), "html.parser")
+            soup = self.whole(BeautifulSoup(as_text(fh.read()), "html.parser"))
         url = rec["url"]
         pk = ed["name"] + "|" + rec["key"]
         for t in soup.find_all("base"):
@@ -390,6 +415,8 @@ class Site:
                 form["action"] = ""
                 form["method"] = "get"
         main = soup.find("main") or soup.find(id="content") or soup.find(id="main") or soup.find(attrs={"role": "main"})
+        if main is not None and len(main.get_text(" ", strip=True).split()) < 30:
+            main = None          # an empty anchor or box named "main": Pagefind would find nothing to index in it
         if main is not None:
             main["data-pagefind-body"] = ""
         elif soup.body:

@@ -204,6 +204,10 @@ def page_candidates(cfg, ed, idx):
             good = [r for r in good if r["ts"] < cfg["home_before"]]
         if good:
             out[key] = good
+    # "/a.cfm?id=1" is written into a folder "a.cfm/": the bare "/a.cfm", an empty template of the same script, would take
+    # that name as a file and shut every numbered page out
+    for bare in {k.split("?", 1)[0] for k in out if "?" in k}:
+        out.pop(bare, None)
     return out
 
 

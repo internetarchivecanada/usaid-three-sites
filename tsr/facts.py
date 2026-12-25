@@ -490,3 +490,7 @@ FACTS.update({k: _home(f_next, "") for k in ("transition", "frontiers", "microli
 # ------------------------------------------------------------------ twenty more, added December 25, 2026
 FACTS.update({k: _home(f_next, "") for k in ("mongolia", "nicaragua", "iraq", "paraguay", "ecuador", "nigeria", "serbia", "cambodia", "liberia", "azerbaijan", "jordan", "jamaica",
                                             "satradehub", "policyproject", "eatradehub", "ehproject", "usaidlandtenure", "actntdswest", "c-changeprogram", "qaproject")})
+
+
+# thirty more, added December 25, 2026
+FACTS.update({k: _home(f_next, "") for k in ('srilanka', 'bolivia', 'madagascar', 'peru', 'mali', 'bosnia', 'tanzania', 'ghana', 'zambia', 'croatia', 'lebanon', 'uganda', 'rwanda', 'rcsa', 'projects-albania', 'pvo', 'trainethelp', 'africastories', 'africaphotos', 'ict', 'forward', '50th', 'hurricane', 'ghiqc', '5thbday', 'africanstrategies4health', 'stoppingassuccess', 'swpwater', 'usaidlea', 'ccmcentral')})
