@@ -485,3 +485,8 @@ FACTS.update({k: _home(f_next, "") for k in ("rmportal", "igwg", "mcsprogram", "
 
 # ------------------------------------------------------------------ the next ten, added December 25, 2026
 FACTS.update({k: _home(f_next, "") for k in ("transition", "frontiers", "microlinks", "e2aproject", "leafasia", "usaidrdw", "phrplus", "postabortioncare", "africairs", "rtachesn")})
+
+
+# ------------------------------------------------------------------ twenty more, added December 25, 2026
+FACTS.update({k: _home(f_next, "") for k in ("mongolia", "nicaragua", "iraq", "paraguay", "ecuador", "nigeria", "serbia", "cambodia", "liberia", "azerbaijan", "jordan", "jamaica",
+                                            "satradehub", "policyproject", "eatradehub", "ehproject", "usaidlandtenure", "actntdswest", "c-changeprogram", "qaproject")})

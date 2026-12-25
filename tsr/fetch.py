@@ -235,6 +235,8 @@ def choose_page(ed, good, strict=False):
             why = "a notice that the link is no longer available"
         if not why and (b"Apache2 Ubuntu Default Page" in b or b"This domain has expired" in b):
             why = "a server's default page or an expired-domain notice"
+        if not why and ed.get("reject") and re.search(ed["reject"], b):
+            why = "a copy carrying inserted spam links"
         if not why and ts >= ed["cut"]:
             why = "the Wayback Machine served a copy from after the cut-off"
         if not why and not fits(ed, b):

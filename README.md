@@ -80,6 +80,14 @@ main usaid.gov pages from September 2012, and phrplus.org's 2017 copies carried 
 before that. `tsr/fetch.py` now keeps one copy for all the addresses that write to the same file (`one_per_file`), so a
 page's banner date is the date of the copy shown.
 
+## Twenty more sites (added December 25, 2026)
+
+The USAID missions in Mongolia, Nicaragua, Iraq, Paraguay, Ecuador, Nigeria, Serbia and Montenegro, Cambodia, Liberia,
+Azerbaijan, Jordan and Jamaica (all *.usaid.gov), and satradehub.org, policyproject.com, eatradehub.org, ehproject.org,
+usaidlandtenure.net, actntdswest.org, c-changeprogram.org and qaproject.org. Cut-offs are in `tsr/sites.py`. An edition's
+`reject` pattern skips copies carrying inserted spam links (used for satradehub.org). namibia.usaid.gov is not here (its
+copies are main usaid.gov pages); montenegro.usaid.gov's pages mostly repeat serbia.usaid.gov's.
+
 ## Deploying
 
 A deploy follows DEPLOY.md in the waybacklabs repo. Each service in `/opt/services/<name>` is a checkout of this
