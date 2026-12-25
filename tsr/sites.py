@@ -437,6 +437,8 @@ SITES.update({
             skip_paths=DRUPAL_SKIP,
             ended_text="The Wayback Machine's copy of this address's home page of September 1, 2022 is a lottery betting page. Only copies from before August 1, 2022 are used here."),
         "usaidrdw": dict(cdn=('usaidwildlifeasia.org',), name='USAID Wildlife Asia', title='USAID Wildlife Asia, Rebuilt', domain="usaidrdw.org", keyroot="org,usaidrdw)", cut="20260501000000",
+            # the site's script puts an icon before every secure link, and its icon font was never saved
+            page_css="i.glyphicon.link-https{display:none!important}",
             what='the website of USAID Wildlife Asia, on reducing demand for wildlife (usaidrdw.org)',
             skip_paths=_PLONE_SKIP, keep_query=r"^b_start:int=\d+$",
             ended_text="The Wayback Machine's copy of this address's home page of May 1, 2026 is a betting page. Only copies from before May 1, 2026 are used here."),
