@@ -338,6 +338,71 @@ SITES = {
     }.items()},
 }
 
+# ------------------------------------------------------------------ ten more sites, added December 24, 2026
+# Former USAID and USAID-funded project sites whose addresses now show something else or are gone, and two usaid.gov hosts.
+# Each "cut" is set from the home page's captures so that nothing captured after the address changed hands is used.
+_PLONE_SKIP = (DRUPAL_SKIP + r"|/(view|image_view|image_view_fullscreen|folder_listing|folder_summary_view|login_form|join_form|sendto_form|mail_password_form|accessibility-info|contact-info)$"
+               r"|/(members|group_member_info|acl_users|author|search_form)(/|$)|/@@|/\+\+")
+SITES.update({
+    k: dict(v, key=k, scripts=("none" if v.get("scripts_off") else "local"), storage_hosts=(), strict_pages=True, path_fallback=True, a11y=False, repair_access=True,
+            index_date="December 24, 2026", since=v.get("since", ""), home=v.get("home", ""), own_hosts=(v["domain"],), index=[v["domain"] + ".cdx.tsv"],
+            extra_hosts=("fonts.googleapis.com", "fonts.gstatic.com", "ajax.googleapis.com", "cdnjs.cloudflare.com", "code.jquery.com", "maxcdn.bootstrapcdn.com", "use.fontawesome.com", "use.typekit.net", "p.typekit.net"),
+            editions=[dict(name="main", prefix="", keyroot=v["keyroot"], hosts=(v["domain"],), cut=v["cut"], which=None, label="")],
+            ended=(v["cut"], "its last captured page"), skip_paths=v.get("skip_paths", DRUPAL_SKIP), keep_query=v.get("keep_query", r"^page=\d+$"),
+            search_path=r"^/(search|site-search)(/|$)", search_once=True,
+            search_inputs=("keys", "search", "search_api_fulltext", "s", "keywords", "query", "q", "searchtext", "SearchableText"), scripts_off=v.get("scripts_off", False))
+    for k, v in {
+        "rmportal": dict(name="RMPortal", title="RMPortal, Rebuilt", domain="rmportal.net", keyroot="net,rmportal)", cut="20220901000000",
+            what="USAID's Natural Resource Management and Development Portal (rmportal.net), with a library, training material, tools and news",
+            skip_paths=_PLONE_SKIP, keep_query=r"^b_start:int=\d+$",
+            # the site's own top links are placed at the top of the window, where our banner now is
+            page_css="#portal-siteactions,#portal-siteactions li{position:static!important;margin:0!important}#portal-siteactions{text-align:right;padding:4px 1em!important}#portal-siteactions li{display:inline-block;padding:0 8px!important}",
+            ended_text="From September 2022 the Wayback Machine's copies of this address's home page show another page (\"CSA Home — CSA IAWG\"), and its copy of September 9, 2026 is titled \"Instant Withdrawal Crypto Casinos - Best US Options\". Only copies from before September 1, 2022 are used here."),
+        "igwg": dict(name="Interagency Gender Working Group", title="IGWG, Rebuilt", domain="igwg.org", keyroot="org,igwg)", cut="20250901000000",
+            what="the website of the Interagency Gender Working Group (igwg.org), with resources, trainings and events on gender equity and health",
+            skip_paths=WP_SKIP + r"|/events/(\d{4}-\d{2}|list|month|today|tag)(/|$)|/(tag|sitecore)/",
+            ended_text="The Wayback Machine's copy of this address's home page of October 8, 2026 is titled \"Best Online Casinos in Canada: Best Picks for 2026 Guide\". Only copies from before September 1, 2025 are used here."),
+        "mcsprogram": dict(name="Maternal and Child Survival Program", title="Maternal and Child Survival Program, Rebuilt", domain="mcsprogram.org", keyroot="org,mcsprogram)", cut="20250801000000",
+            what="the website of the Maternal and Child Survival Program (mcsprogram.org), a USAID program that ended in December 2019",
+            skip_paths=WP_SKIP + r"|/book-search/", since="20140101000000",
+            # the home page video is now a link: let its box shrink to fit instead of leaving a screen of white
+            page_css=".embed-container:has(>a){height:auto!important;padding:12px 20px!important;text-align:center}.embed-container>a{position:static!important;display:inline-block;height:auto!important}",
+            ended_text="From August 10, 2025 the Wayback Machine's copies of this address's home page are titled only with the address, and are not the program's site. Only copies from before August 1, 2025 are used here."),
+        "advancingpartners": dict(name="Advancing Partners & Communities", title="Advancing Partners & Communities, Rebuilt", domain="advancingpartners.org", keyroot="org,advancingpartners)", cut="20260701000000",
+            what="the archive website of the Advancing Partners & Communities project (advancingpartners.org), which ended in December 2019",
+            ended_text="The Wayback Machine's copy of this address's home page of July 17, 2026 is titled \"Gas Terus! Mainkan Situs Toto OLXTOTO...\", a betting page. Only copies from before July 1, 2026 are used here."),
+        "nutritioninnovationlab": dict(name="Nutrition Innovation Lab", title="Nutrition Innovation Lab, Rebuilt", domain="nutritioninnovationlab.org", keyroot="org,nutritioninnovationlab)", cut="20260401000000",
+            what="the website of the Feed the Future Innovation Lab for Nutrition (nutritioninnovationlab.org), with publications, events and country work",
+            skip_paths=DRUPAL_SKIP + r"|^/index\.php",
+            ended_text="When checked on December 24, 2026 this address showed a betting page. The Wayback Machine's copies of the home page through March 2026 show the lab's site; only copies from before April 1, 2026 are used here."),
+        "hciproject": dict(name="Health Care Improvement Portal", title="USAID Health Care Improvement Portal, Rebuilt", domain="hciproject.org", keyroot="org,hciproject)", cut="20160401000000",
+            # the 2014 home pages name a banner picture that was never saved as a picture: use the November 2013 home page
+            home_before="20140101000000",
+            what="the USAID Health Care Improvement Portal (hciproject.org), with improvement methods, tools and reports", since="20080101000000",
+            # an /index.html saved in 2008 would otherwise take the place of the 2014 home page
+            skip_paths=DRUPAL_SKIP + r"|^/index\.html$",
+            ended_text="From April 18, 2016 the Wayback Machine's copies of this address's home page show other sites, including betting pages from 2019 to 2022. Only copies from before April 1, 2016 are used here."),
+        "encapafrica": dict(name="ENCAP Africa", title="ENCAP Africa, Rebuilt", domain="encapafrica.org", keyroot="org,encapafrica)", cut="20191001000000",
+            what="a website of USAID's Africa Bureau, Office of Sustainable Development (encapafrica.org), with environmental compliance training courses and material",
+            # pages that list course participants by name are left out
+            skip_paths=OLD_SKIP + r"|/(fullparticipantinfo|getcourseparticipants)\.cfm" + r"|^/index\.html?$", keep_query=r"^courseid=\d+$",
+            ended_text="From October 30, 2019 the Wayback Machine's copies of this address are of a WordPress remake of the site, which by August 2020 carried betting posts, and from January 26, 2021 its home page is a betting page. Only copies from before October 1, 2019 are used here."),
+        "frameweb": dict(name="FRAMEweb", title="FRAMEweb, Rebuilt", domain="frameweb.org", keyroot="org,frameweb)", cut="20230901000000",
+            # later copies of the bare address are stubs and notices: the front page is the July 2005 portal home, whose pictures were all saved
+            home_before="20050801000000",
+            what="FRAMEweb (frameweb.org), a peer-to-peer network of natural resource management practitioners",
+            skip_paths=OLD_SKIP + r"|/(onlog|logon|search|searchbytag|recherche|error)[a-z0-9_]*\.(aspx|html|php)" + r"|^/index\.html?$", keep_query=r"^(?:(?:id|ID|ID2|lang)=[^&]*&?)+$",
+            ended_text="From September 24, 2023 the Wayback Machine's copies of this address's home page are betting pages. Only copies from before September 1, 2023 are used here."),
+        "egateg": dict(name="USAID Economic Growth", title="USAID Economic Growth, Rebuilt", domain="egateg.usaid.gov", keyroot="gov,usaid,egateg)", cut="20160101000000",
+            what="the economic growth resource website of USAID (egateg.usaid.gov)", since="20110101000000", skip_paths=OLD_SKIP + r"|/print(/|$)",
+            ended_text="The Wayback Machine's last copy of this site's home page is from April 19, 2015; its capture of September 6, 2015 is a forward to another page of the same address."),
+        "ethiopia": dict(name="USAID/Ethiopia", title="USAID/Ethiopia, Rebuilt", domain="ethiopia.usaid.gov", keyroot="gov,usaid,ethiopia)", cut="20140101000000",
+            what="the website of the USAID mission in Ethiopia (ethiopia.usaid.gov)",
+            skip_paths=OLD_SKIP + r"|/(print|printmail)(/|$)|/print\.asp", keep_query=r"^(?:(?:CMID|PMID|SCMID|IID|page|ID|tID)=[^&]*&?)+$",
+            ended_text="The Wayback Machine's capture of ethiopia.usaid.gov of March 26, 2014 is a forward to www.usaid.gov/ethiopia."),
+    }.items()
+})
+
 
 # ------------------------------------------------------------------ what the banner says about how each of these sites ended
 # Observed December 23, 2026 in the Wayback Machine's home page captures (bare address, and the home address where a

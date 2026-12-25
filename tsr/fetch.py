@@ -200,6 +200,8 @@ def page_candidates(cfg, ed, idx):
             continue                 # addresses crawlers made up from script text (".../beforeactivate._change", ".../Microsoft.XMLDOM")
         good = [r for r in rows if r["status"] == "200" and "html" in r["mime"] and r["ts"] < ed["cut"] and r["length"] >= 1100 and r["ts"] >= since
                 and not (skip_hosts and host_of(r["url"]) in skip_hosts)]
+        if path == "/" and cfg.get("home_before"):
+            good = [r for r in good if r["ts"] < cfg["home_before"]]
         if good:
             out[key] = good
     return out
@@ -219,6 +221,10 @@ def choose_page(ed, good, strict=False):
     for r in distinct(prefer(good))[:9]:
         b, ts = raw(r["ts"], r["url"])
         why = page_ok(b, strict)
+        if not why and b"The link you just requested is no longer" in b:
+            why = "a notice that the link is no longer available"
+        if not why and ts >= ed["cut"]:
+            why = "the Wayback Machine served a copy from after the cut-off"
         if not why and not fits(ed, b):
             why = "belongs to the other edition"
         tried.append([r["ts"], len(b) if b else 0, why])
@@ -234,7 +240,7 @@ def later_copy(ed, good, chosen_ts, strict=False):
     after = [r for r in good if r["ts"] >= TARGET]
     for r in distinct(after[::-1])[:3]:
         b, ts = raw(r["ts"], r["url"])
-        if not page_ok(b, strict) and fits(ed, b):
+        if not page_ok(b, strict) and ts < ed["cut"] and fits(ed, b):
             return dict(ts=ts, url=r["url"], bytes=len(b), _b=b)
     return None
 
@@ -285,9 +291,10 @@ def refs_in_page(b, base, cfg):
     out = []
     for t in soup.find_all(True):
         n = t.name
-        for a in ("src", "data-src", "data-lazy-src", "data-original", "poster", "data-bg", "data-bg-url"):
+        for a in ("src", "data-src", "data-lazy-src", "data-lazyload", "data-original", "poster", "data-bg", "data-bg-url"):
             v = t.get(a)
-            if v and (n in ("img", "source", "video", "audio") or a != "src"):
+            # Slider Revolution writes background placement ("p:center top;") into data-bg; that is not an address
+            if v and not v.startswith("p:") and (n in ("img", "source", "video", "audio") or a != "src"):
                 out.append(urljoin(base, v.strip()))
         for a in ("srcset", "data-srcset"):
             for part in (t.get(a) or "").split(","):
@@ -345,6 +352,8 @@ def do_files(cfg, idx, man):
             b, ts = raw(r["ts"], r["url"])
             ext = os.path.splitext(file_path(r["url"], r["mime"]))[1].lower()
             why = doc_ok(b, r["url"]) if is_doc else asset_ok(b, ext)
+            if not why and ts >= res.cut:
+                why = "the Wayback Machine served a copy from after the cut-off"
             if not why:
                 p = res.where(r)
                 try:
@@ -438,7 +447,7 @@ def do_pdfs(cfg, idx, man):
         k, rows = item
         for r in rows[:8]:
             b, ts = raw(r["ts"], r["url"])
-            if b is not None and b[:1024].find(b"%PDF-") >= 0 and not doc_ok(b, "x.pdf"):
+            if b is not None and ts < res.cut and b[:1024].find(b"%PDF-") >= 0 and not doc_ok(b, "x.pdf"):
                 p = "docs/" + file_path(strip_sess(r["url"]), "application/pdf").lstrip("/")
                 if not p.lower().endswith(".pdf"):
                     p += ".pdf"

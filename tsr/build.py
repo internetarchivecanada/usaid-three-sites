@@ -339,8 +339,8 @@ class Site:
             if t.get("data-tsr-kept"):
                 del t["data-tsr-kept"]
                 continue
-            for a in ("href", "src", "data-src", "data-lazy-src", "data-original", "poster", "action", "data-bg", "data-bg-url"):
-                if t.get(a):
+            for a in ("href", "src", "data-src", "data-lazy-src", "data-lazyload", "data-original", "poster", "action", "data-bg", "data-bg-url"):
+                if t.get(a) and not t[a].startswith("p:"):
                     t[a] = self.rewrite(t[a], url, ed, pk)
             for a in ("srcset", "data-srcset"):
                 if t.get(a):
@@ -403,6 +403,8 @@ class Site:
                 soup.head.insert(0, BeautifulSoup('<meta http-equiv="Content-Security-Policy" content="%s">' % CSP, "html.parser"))
             soup.head.insert(0, BeautifulSoup('<meta charset="utf-8">', "html.parser"))
             soup.head.append(BeautifulSoup(rebuilt_strip.css_tag() + css_tag(), "html.parser"))
+            if self.cfg.get("page_css"):
+                soup.head.append(BeautifulSoup("<style>%s</style>" % self.cfg["page_css"], "html.parser"))
         if soup.body and self.cfg.get("strict_pages"):
             # headers that the original site placed with "position:absolute; top:0" would sit on top of our notice: put the
             # original page in a box that starts below the notice, so such positions count from there
@@ -445,7 +447,7 @@ class Site:
 def lazy_to_plain(soup):
     """pictures that a script (lazysizes) was meant to fill in later: with the script gone, use their own addresses straight away"""
     for t in soup.find_all(["img", "source"]):
-        for a, b in (("data-src", "src"), ("data-srcset", "srcset")):
+        for a, b in (("data-src", "src"), ("data-lazyload", "src"), ("data-srcset", "srcset")):
             v = t.get(a)
             if v and (a != "data-src" or not t.get("src") or str(t.get("src")).startswith("data:")):
                 t[b] = v
@@ -546,6 +548,9 @@ def main(key):
             os.makedirs(os.path.dirname(dst), exist_ok=True)
         except OSError:
             print("skipped file (address clashes with a page or file):", p)
+            continue
+        if os.path.isdir(dst):
+            print("skipped file (address clashes with a folder):", p)
             continue
         if p.endswith(".css"):
             css = open(src, encoding="utf-8", errors="replace").read()

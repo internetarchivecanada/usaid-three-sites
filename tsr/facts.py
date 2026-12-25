@@ -471,3 +471,13 @@ FACTS = {
     "resiliencelinks": _with_changes(f_resilience, RESILIENCE_HOME),
     "usaidlearninglab": _with_changes(f_learninglab, LEARNINGLAB_HOME),
 }
+
+
+# ------------------------------------------------------------------ ten more sites, added December 24, 2026
+def f_next(S, n):
+    d = f_usaid_host(S, n)
+    d["dates"] = S.cfg["ended_text"]
+    return d
+
+
+FACTS.update({k: _home(f_next, "") for k in ("rmportal", "igwg", "mcsprogram", "advancingpartners", "nutritioninnovationlab", "hciproject", "encapafrica", "frameweb", "egateg", "ethiopia")})

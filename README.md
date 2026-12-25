@@ -65,6 +65,13 @@ and for Nepal a `skip_paths` rule for looping addresses that all served the same
 list and footer in the browser from its own XML files, with XSL files that the Wayback Machine never saved:
 `tsr/xmlmenus.py` writes the same entries into the pages from the XML captures kept in `tsr/extra/egypt/`.
 
+## Ten more sites (added December 24, 2026)
+
+rmportal.net, igwg.org, mcsprogram.org, advancingpartners.org, nutritioninnovationlab.org, hciproject.org,
+encapafrica.org, frameweb.org, egateg.usaid.gov and ethiopia.usaid.gov. Each has a cut-off in `tsr/sites.py`: the address
+later showed something else, and nothing served from after it is used. `home_before` picks an earlier home page when the
+later ones are stubs or name pictures that were never saved; `page_css` mends one layout clash with the bar.
+
 ## Deploying
 
 A deploy follows DEPLOY.md in the waybacklabs repo. Each service in `/opt/services/<name>` is a checkout of this
