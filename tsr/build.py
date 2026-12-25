@@ -5,7 +5,7 @@
 Reads data/<site>/manifest.json and raw/; writes public (or $TSR_PUBLIC) as the whole site, then makes its search index
 with Pagefind. Needs TSR_BASE (default /<site>/) to be the path the site is served under.
 """
-import collections, hashlib, html, json, os, re, shutil, subprocess, sys, time
+import codecs, collections, hashlib, html, json, os, re, shutil, subprocess, sys, time
 from urllib.parse import parse_qsl, quote, urlsplit
 from urllib.parse import urljoin as _urljoin
 
@@ -16,6 +16,7 @@ def urljoin(base, u, *a, **k):
     except ValueError:
         return ""
 from bs4 import BeautifulSoup
+from bs4.dammit import EncodingDetector
 from . import a11y, rebuilt_strip, xmlmenus
 from .core import DATA, HERE, TARGET, css_sub, day, host_of, load_index, norm, strip_sess, utc
 from .sites import SITES
@@ -41,6 +42,9 @@ LINKTAG = re.compile(rb"<link\b[^>]*>", re.I)
 AGGR = re.compile(r"/files/css/css_[^/]+\.css$", re.I)        # Drupal's combined style sheets
 TRACKING = re.compile(r"^(utm_\w+|fbclid|gclid|hootpostid|mc_cid|mc_eid|_ga|_hsenc|_hsmi|share|ref|source|cid)$")      # query parts that only say where a visitor came from
 CSSIMPORT = re.compile(r"""(@import\s+)(['"])([^'"]+)\2""")
+UTF8_LETTER = re.compile(rb"[\xc3-\xc5][\x80-\xbf]|\xe2\x80[\x90-\xbf]")      # an accented Latin letter, dash or quote mark in UTF-8
+codecs.register_error("tsr-western", lambda err: ("".join(bytes([b]).decode("cp1252" if b not in (0x81, 0x8d, 0x8f, 0x90, 0x9d) else "latin-1")
+                                                          for b in err.object[err.start:err.end]), err.end))
 A11Y = ("The pages we wrote (About, Files, Search, Sitemap and the lists built by us) meet WCAG 2.2 Level AA accessibility, checked December 3, 2026 by automated tests and manual review. "
         "Pages copied from the Wayback Machine are archived copies of the original sites and were not edited for accessibility.")   # re-date after each passing re-run
 UPDATED = time.strftime("%B ") + str(time.localtime().tm_mday) + time.strftime(", %Y, %H:%M ") + time.strftime("%Z")
@@ -265,7 +269,8 @@ class Site:
 
     def rewrite_page(self, rec, ed):
         src = os.path.join(self.dir, "raw", "pages", ed["name"], rec["path"])
-        soup = BeautifulSoup(open(src, "rb").read(), "html.parser")
+        with open(src, "rb") as fh:
+            soup = BeautifulSoup(as_text(fh.read()), "html.parser")
         url = rec["url"]
         pk = ed["name"] + "|" + rec["key"]
         for t in soup.find_all("base"):
@@ -472,6 +477,20 @@ def cf_emails(soup):
             addr = cf_decode(m.group(1))
             if addr:
                 a["href"] = "mailto:" + addr
+
+
+def as_text(data):
+    """albania.usaid.gov sent UTF-8 and named iso-8859-1 in the page, which garbles accented letters; some of its pages
+    mix the two, a UTF-8 menu around Windows-1252 text. Wholly valid UTF-8 is read as UTF-8. A page that names a Western
+    set and holds some UTF-8 is read byte by byte: UTF-8 where it is, Windows-1252 elsewhere. Anything else is left
+    for BeautifulSoup to work out from what the page says."""
+    try:
+        return data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        declared = (EncodingDetector.find_declared_encoding(data, is_html=True) or "").lower()
+        if declared in ("iso-8859-1", "windows-1252") and UTF8_LETTER.search(data):
+            return data.decode("utf-8-sig", "tsr-western")
+        return data
 
 
 def write(path, text):
