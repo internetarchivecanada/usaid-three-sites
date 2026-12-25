@@ -404,6 +404,62 @@ SITES.update({
 })
 
 
+# ------------------------------------------------------------------ the next ten, added December 25, 2026
+SITES.update({
+    k: dict(v, key=k, scripts=("none" if v.get("scripts_off") else "local"), storage_hosts=(), strict_pages=True, path_fallback=True, a11y=False, repair_access=True,
+            index_date="December 25, 2026", since=v.get("since", ""), home=v.get("home", ""), own_hosts=(v["domain"],), index=[v["domain"] + ".cdx.tsv"],
+            extra_hosts=("fonts.googleapis.com", "fonts.gstatic.com", "ajax.googleapis.com", "cdnjs.cloudflare.com", "code.jquery.com", "maxcdn.bootstrapcdn.com", "use.fontawesome.com", "use.typekit.net", "p.typekit.net") + v.get("cdn", ()),
+            editions=[dict(name="main", prefix="", keyroot=v["keyroot"], hosts=(v["domain"],), cut=v["cut"], which=None, label="")],
+            ended=(v["cut"], "its last captured page"), skip_paths=v.get("skip_paths", DRUPAL_SKIP), keep_query=v.get("keep_query", r"^page=\d+$"),
+            search_path=r"^/(search|site-search)(/|$)", search_once=True,
+            search_inputs=("keys", "search", "search_api_fulltext", "s", "keywords", "query", "q", "searchtext", "SearchableText"), scripts_off=v.get("scripts_off", False))
+    for k, v in {
+        "transition": dict(name="USAID's previous website (transition.usaid.gov)", title='USAID Transition Site, Rebuilt', domain="transition.usaid.gov", keyroot="gov,usaid,transition)", cut="20250120000000",
+            what='the archive USAID kept of its previous website, at transition.usaid.gov',
+            skip_paths=OLD_SKIP + r"|/(print|printmail)(/|$)",
+            ended_text='The home page copy of June 11, 2012 calls this address "an archive of our previous site". From 2016 the Wayback Machine also records forwards at this address. Only copies from before January 20, 2025 are used here.'),
+        "frontiers": dict(name='Frontiers in Development', title='Frontiers in Development, Rebuilt', domain="frontiers.usaid.gov", keyroot="gov,usaid,frontiers)", cut="20120901000000",
+            what="USAID's Frontiers in Development website (frontiers.usaid.gov)",
+            cdn=("dcl1uzhiqmvrn.cloudfront.net",),
+            ended_text="The Wayback Machine's copy of this address's home page of September 18, 2012 is the main USAID website (titled \"U.S. Agency for International Development\"), and later copies include many of that site's pages. Only copies from before September 1, 2012 are used here."),
+        "microlinks": dict(cdn=('microlinks.kdid.org',), name='microLINKS', title='microLINKS, Rebuilt', domain="microlinks.org", keyroot="org,microlinks)", cut="20220101000000",
+            what="microLINKS, USAID's knowledge-sharing website on microenterprise development (microlinks.org)",
+            skip_paths=WP_SKIP + r"|/do_redirect\.php|^/(user|users|admin|print|printmail)(/|$)"
+            # two blog pages whose saved copies carry an inserted link to a replica-watch shop
+            r"|^/blog/(gettin[^/]*gif-fy-it[^/]*|seeking-indicators-system-health)/?$", keep_query=r"^(?:(?:id|id2|eid|eid2|page)=[^&]*&?)+$",
+            ended_text="The Wayback Machine's copy of this address's home page of January 4, 2022 is an online gambling blog. Only copies from before January 1, 2022 are used here."),
+        "e2aproject": dict(cdn=('dev-e2a-project.pantheonsite.io',), name='E2A: Evidence to Action', title='E2A, Rebuilt', domain="e2aproject.org", keyroot="org,e2aproject)", cut="20250301000000",
+            what='the website of the Evidence to Action (E2A) project (e2aproject.org)',
+            skip_paths=WP_SKIP,
+            ended_text="The Wayback Machine's copy of this address's home page of March 3, 2025 is a slot betting page. Only copies from before March 1, 2025 are used here."),
+        "leafasia": dict(name='USAID LEAF', title='USAID LEAF, Rebuilt', domain="leafasia.org", keyroot="org,leafasia)", cut="20220801000000",
+            what="the website of USAID's Lowering Emissions in Asia's Forests (LEAF) program (leafasia.org)",
+            skip_paths=DRUPAL_SKIP,
+            ended_text="The Wayback Machine's copy of this address's home page of September 1, 2022 is a lottery betting page. Only copies from before August 1, 2022 are used here."),
+        "usaidrdw": dict(cdn=('usaidwildlifeasia.org',), name='USAID Wildlife Asia', title='USAID Wildlife Asia, Rebuilt', domain="usaidrdw.org", keyroot="org,usaidrdw)", cut="20260501000000",
+            what='the website of USAID Wildlife Asia, on reducing demand for wildlife (usaidrdw.org)',
+            skip_paths=_PLONE_SKIP, keep_query=r"^b_start:int=\d+$",
+            ended_text="The Wayback Machine's copy of this address's home page of May 1, 2026 is a betting page. Only copies from before May 1, 2026 are used here."),
+        "phrplus": dict(name='PHRplus', title='PHRplus, Rebuilt', domain="phrplus.org", keyroot="org,phrplus)", cut="20170101000000",
+            what='the website of the Partners for Health Reformplus (PHRplus) project (phrplus.org)',
+            skip_paths=OLD_SKIP,
+            ended_text="Copies of this site captured in 2017 include an inserted payday loan link (March 3, 2017) and advertising code (from November 2017), and the home page copy of June 9, 2020 is a page of supplement reviews. Only copies from before January 1, 2017 are used here."),
+        "postabortioncare": dict(cdn=('dev-postabortioncare-wordpress.pantheonsite.io', 'live-postabortion-test.pantheonsite.io', 'live-postabortioncare-v2.pantheonsite.io'), name='Postabortion Care', title='Postabortion Care, Rebuilt', domain="postabortioncare.org", keyroot="org,postabortioncare)", cut="20251101000000",
+            what='a resource website on postabortion care (postabortioncare.org)',
+            skip_paths=DRUPAL_SKIP + r"|/(wp-content|wp-json|wp-admin|wp-includes|feed)(/|$)",
+            ended_text='When checked on December 24, 2026 this address forwarded to a game and betting portal. Only copies from before November 1, 2025 are used here.'),
+        "africairs": dict(name='Africa Indoor Residual Spraying (AIRS)', title='Africa IRS, Rebuilt', domain="africairs.net", keyroot="net,africairs)", cut="20250101000000",
+            what="the website of the President's Malaria Initiative's Africa Indoor Residual Spraying (AIRS) project (africairs.net)",
+            skip_paths=WP_SKIP + r"|^/tag/",
+            ended_text="The Wayback Machine's copy of this address's home page of March 4, 2025 is a slot betting page. Only copies from before January 1, 2025 are used here."),
+        "rtachesn": dict(cdn=('stage.norcusaidrtac.byf1.io', 'unpkg.com'), name='Research Technical Assistance Center', title='Research Technical Assistance Center, Rebuilt', domain="rtachesn.org", keyroot="org,rtachesn)", cut="20260101000000",
+            what='the website of the Research Technical Assistance Center (rtachesn.org)',
+            skip_paths=WP_SKIP,
+            ended_text="The Wayback Machine's copy of this address's home page of January 6, 2026 is a betting page. Only copies from before January 1, 2026 are used here."),
+    }.items()
+})
+
+
 # ------------------------------------------------------------------ what the banner says about how each of these sites ended
 # Observed December 23, 2026 in the Wayback Machine's home page captures (bare address, and the home address where a
 # site has one). Say only what was seen; a site with no entry here or above gets no claim about what came after.

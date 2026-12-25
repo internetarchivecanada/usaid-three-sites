@@ -207,6 +207,16 @@ def page_candidates(cfg, ed, idx):
     return out
 
 
+def one_per_file(cands):
+    """Two index addresses can be written to one file ("/a" and "/a.html", or names differing only in letter case on
+    this disk). Left apart, the file holds one address's copy and the banner can name the other's. Pool their
+    captures under the shortest address, so that one capture is chosen for the file and named on it."""
+    groups = {}
+    for key, rows in cands.items():
+        groups.setdefault(local_path(prefer(rows)[0]["url"], "text/html").lower(), []).append(key)
+    return {min(keys, key=lambda k: (len(k), k)): sorted((r for k in keys for r in cands[k]), key=lambda r: r["ts"]) for keys in groups.values()}
+
+
 def fits(ed, b):
     """does this copy belong to the edition (childreninadversity.gov has an older and a newer site at one address)"""
     if ed["which"] == "old":
@@ -223,6 +233,8 @@ def choose_page(ed, good, strict=False):
         why = page_ok(b, strict)
         if not why and b"The link you just requested is no longer" in b:
             why = "a notice that the link is no longer available"
+        if not why and (b"Apache2 Ubuntu Default Page" in b or b"This domain has expired" in b):
+            why = "a server's default page or an expired-domain notice"
         if not why and ts >= ed["cut"]:
             why = "the Wayback Machine served a copy from after the cut-off"
         if not why and not fits(ed, b):
@@ -249,7 +261,7 @@ def do_pages(cfg, idx, man):
     site_dir = os.path.join(DATA, cfg["key"])
     strict = bool(cfg.get("strict_pages"))
     for ed in cfg["editions"]:
-        cands = page_candidates(cfg, ed, idx)
+        cands = one_per_file(page_candidates(cfg, ed, idx))
         print(cfg["key"], ed["name"], "page addresses to look at:", len(cands), flush=True)
 
         def one(item):

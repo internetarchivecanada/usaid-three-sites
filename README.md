@@ -72,6 +72,14 @@ encapafrica.org, frameweb.org, egateg.usaid.gov and ethiopia.usaid.gov. Each has
 later showed something else, and nothing served from after it is used. `home_before` picks an earlier home page when the
 later ones are stubs or name pictures that were never saved; `page_css` mends one layout clash with the bar.
 
+## Ten more sites (added December 25, 2026)
+
+transition.usaid.gov, frontiers.usaid.gov, microlinks.org, e2aproject.org, leafasia.org, usaidrdw.org, phrplus.org,
+postabortioncare.org, africairs.net and rtachesn.org. Cut-offs are in `tsr/sites.py`. frontiers.usaid.gov served
+main usaid.gov pages from September 2012, and phrplus.org's 2017 copies carried an inserted loan link, so both stop
+before that. `tsr/fetch.py` now keeps one copy for all the addresses that write to the same file (`one_per_file`), so a
+page's banner date is the date of the copy shown.
+
 ## Deploying
 
 A deploy follows DEPLOY.md in the waybacklabs repo. Each service in `/opt/services/<name>` is a checkout of this

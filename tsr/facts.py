@@ -481,3 +481,7 @@ def f_next(S, n):
 
 
 FACTS.update({k: _home(f_next, "") for k in ("rmportal", "igwg", "mcsprogram", "advancingpartners", "nutritioninnovationlab", "hciproject", "encapafrica", "frameweb", "egateg", "ethiopia")})
+
+
+# ------------------------------------------------------------------ the next ten, added December 25, 2026
+FACTS.update({k: _home(f_next, "") for k in ("transition", "frontiers", "microlinks", "e2aproject", "leafasia", "usaidrdw", "phrplus", "postabortioncare", "africairs", "rtachesn")})
