@@ -300,6 +300,9 @@ class Site:
         pk = ed["name"] + "|" + rec["key"]
         for t in soup.find_all("base"):
             t.decompose()
+        for selector in self.cfg.get("drop", ()):      # parts of a page that third parties wrote into
+            for t in soup.select(selector):
+                t.decompose()
         for t in soup.find_all("meta"):
             if t.get("charset") or (t.get("http-equiv") or "").lower() in ("content-type", "refresh"):
                 t.decompose()
@@ -379,7 +382,8 @@ class Site:
                 t["style"] = css_sub(t["style"], lambda u: self.rewrite(u, url, ed, pk))
         for st in soup.find_all("style"):
             if st.string:
-                st.string = css_sub(st.string, lambda u: self.rewrite(u, url, ed, pk))
+                css = css_sub(st.string, lambda u: self.rewrite(u, url, ed, pk))
+                st.string = CSSIMPORT.sub(lambda m: "%s%s%s%s" % (m.group(1), m.group(2), self.rewrite(m.group(3), url, ed, pk), m.group(2)), css)
         if self.cfg.get("strict_pages"):
             cf_emails(soup)
         if self.cfg.get("strict_pages"):

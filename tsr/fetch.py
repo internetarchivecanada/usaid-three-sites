@@ -126,6 +126,14 @@ class Resolver:
         return self.family(host) or host in self.storage or host in self.extra
 
     def candidates(self, u):
+        if host_of(u) in self.cfg.get("mirrors", ()):
+            # a hosting company's copy of the site's own files: the same path at the site's address
+            p = urlsplit(u)
+            i = max(p.path.find("/wp-content/"), p.path.find("/wp-includes/"))
+            if i >= 0:
+                own = self.candidates("https://" + self.domains[0] + p.path[i:] + ("?" + p.query if p.query else ""))
+                if own:
+                    return own
         n = norm(u)
         sp = urlsplit(u)
         groups = [self.by_norm.get(n, [])]
@@ -167,6 +175,12 @@ class Resolver:
                 if k not in seen:
                     seen.add(k)
                     out.append(r)
+        sibling = self.cfg.get("sibling")
+        if not out and sibling and self.family(h):
+            # an agency sub-site asking for one of the agency's shared files, never captured under its own name:
+            # the same path at the agency's main address, nearest capture to the day before the cut
+            su = "http://" + sibling + sp.path + ("?" + sp.query if sp.query else "")
+            out.append(dict(ts=min(TARGET[:8], self.cut[:8]) + "000000", url=su, mime="", status="200", digest=su, length=1))
         if not out and h in self.extra:
             # not in the index files we hold: ask the Wayback Machine for its nearest capture to the day before the cut
             out.append(dict(ts=TARGET[:8] + "000000", url=u, mime="", status="200", digest=u, length=1))
@@ -332,7 +346,7 @@ def refs_in_page(b, base, cfg):
         if t.get("style"):
             out += [urljoin(base, m) for m in css_urls(t["style"])]
     for st in soup.find_all("style"):
-        out += [urljoin(base, m) for m in css_urls(st.get_text())]
+        out += refs_in_css(st.get_text(), base)
     return [u for u in out if urlsplit(u).scheme in ("http", "https")]
 
 

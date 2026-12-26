@@ -100,6 +100,15 @@ selfreliance.usaid.gov is not here: its saved pages are empty shells. Some missi
 The builder now gives a page with no `<head>` or `<body>` a skeleton for our bar and notice (`Site.whole`), ignores an
 empty box named "main" when marking text for search, and drops a bare script address that would block its numbered pages.
 
+## Seventy more sites (added December 26, 2026)
+
+Twelve sites on usaid.gov subaddresses, thirteen mission sites on their own domains and forty-five project sites; the
+list and cut-offs are in `tsr/sites.py`. Some older sites are missing pictures or style sheets. Where third parties had
+planted spam or adverts, those items are left out, and the site's notice says so.
+
+Build options added for them: `mirrors` and `sibling` (where to look for a file the site's own domain has no copy of),
+`drop` (page elements to remove, used for comment spam), and `@import` in inline style blocks.
+
 ## Deploying
 
 A deploy follows DEPLOY.md in the waybacklabs repo. Each service in `/opt/services/<name>` is a checkout of this
