@@ -109,6 +109,11 @@ planted spam or adverts, those items are left out, and the site's notice says so
 Build options added for them: `mirrors` and `sibling` (where to look for a file the site's own domain has no copy of),
 `drop` (page elements to remove, used for comment spam), and `@import` in inline style blocks.
 
+## Thirty-nine more host names (added December 27, 2026)
+
+Thirty-nine sites on usaid.gov subaddresses, several of them test or development copies; the list and cut-offs are in
+`tsr/sites.py`. Where a page's script sent visitors on to the live web, the site's scripts are left out.
+
 ## Deploying
 
 A deploy follows DEPLOY.md in the waybacklabs repo. Each service in `/opt/services/<name>` is a checkout of this
