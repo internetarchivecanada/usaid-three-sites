@@ -810,3 +810,7 @@ for _k, _v in {
         editions=[dict(name="main", prefix="", keyroot=_v["keyroot"], hosts=(_v["domain"],), cut=_v["cut"], which=None, label="", reject=_v.get("reject"))],
         ended=(_v["cut"], "its last captured page"), search_path=r"^/(search|site-search)(/|$)", search_once=True,
         search_inputs=("keys", "search", "search_api_fulltext", "s", "keywords", "query", "q", "searchtext", "SearchableText"), scripts_off=False)
+
+# these pages' own scripts send the visitor away to the live web
+for _k in ("explorer", "explorerdev", "mrr", "mrrdev", "trainetweb", "trainet-vcs"):
+    SITES[_k]["scripts"] = "none"
