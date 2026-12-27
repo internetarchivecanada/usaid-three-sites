@@ -114,6 +114,11 @@ Build options added for them: `mirrors` and `sibling` (where to look for a file 
 Thirty-nine sites on usaid.gov subaddresses, several of them test or development copies; the list and cut-offs are in
 `tsr/sites.py`. Where a page's script sent visitors on to the live web, the site's scripts are left out.
 
+## Large host names (added December 27, 2026)
+
+Seven of the large usaid.gov host names, the Office of Inspector General among them; the list and skip rules are in
+`tsr/sites.py`. Staff phone directories, library catalogue sessions, event calendar pages and forum threads are left out.
+
 ## Deploying
 
 A deploy follows DEPLOY.md in the waybacklabs repo. Each service in `/opt/services/<name>` is a checkout of this
