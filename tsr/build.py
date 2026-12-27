@@ -606,6 +606,9 @@ def main(key):
         json.dump(dict(S.man, pages=dict(S.man["pages"], **{"main|" + S.cfg["editions"][0]["keyroot"] + "/": S.old_home})), open(os.path.join(S.dir, "manifest.json"), "w"))
     from .pages import generate
     generate(S, nxt)
+    if not os.path.exists(os.path.join(nxt, "index.html")):
+        # no home page was ever saved: the list of everything held is the front page
+        shutil.copyfile(os.path.join(nxt, "_archive", "files", "index.html"), os.path.join(nxt, "index.html"))
     if S.cfg.get("search_once"):
         index_each_text_once(nxt)
     subprocess.run([sys.executable, "-m", "pagefind", "--site", nxt, "--exclude-selectors", "#tsr-banner", "--exclude-selectors", "#tsr-foot",
