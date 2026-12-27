@@ -502,3 +502,7 @@ FACTS.update({k: _home(f_next, "") for k in ('healthcommcapacity', 'healthpolicy
 
 # added December 26, 2026
 FACTS.update({k: _home(f_next, "") for k in ('serbia-montenegro', 'gaia', 'explorer', 'scms', 'origin', 'map', 'staffcare', 'pages', 'extra', 'eads', 'partners', 'action', 'mrr', 'tcb', 'hawkeye-info', 'panama', 'cdie', 'commons', 'java', 'universityengagement', 'portfolio', 'mfwd', 'extranet', 'trainetweb', 'trainet-vcs', 'sbmart', 'bloguat', 'uatweb-2021', 'www-2021', '2017-2020-uat', '2012-2017-uat', 'ideadev', 'explorerdev', 'mrrdev', 'tcbdev', 'tcbuat', 'eadsdev', 'gh-usersguide-staging', 'dectest')})
+
+
+# the large hosts, added December 27, 2026
+FACTS.update({k: _home(f_next, "") for k in ("usaid-info", "www-origin", "uatweb", "oig", "forums-info", "gemini-info", "library-info", "apps1-info", "roadmapsuat")})
