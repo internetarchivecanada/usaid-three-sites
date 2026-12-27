@@ -811,6 +811,31 @@ for _k, _v in {
         ended=(_v["cut"], "its last captured page"), search_path=r"^/(search|site-search)(/|$)", search_once=True,
         search_inputs=("keys", "search", "search_api_fulltext", "s", "keywords", "query", "q", "searchtext", "SearchableText"), scripts_off=False)
 
+# ------------------------------------------------------------------ the large hosts, added December 27, 2026
+# Left out on purpose: staff phone directories, library catalogue sessions and event calendar permutations.
+_BIG_SKIP = OLD_SKIP + r"|/(print|printmail)(/|$)|/(user|saml_login|logon|login)(/|$)|^/(applications/)?directory(/|$)"
+_BIG_QUERY = r'(?i)^(?:(?:CMID|PMID|SCMID|IID|page|ID|id|tID)=[^&]*&?)+$'
+for _k, _host, _name, _what, _extra in (
+        ("usaid-info", "info", "USAID information server", "an early USAID web server", ""),
+        ("www-origin", "www-origin", "USAID origin server (www)", "a server behind www.usaid.gov", ""),
+        ("uatweb", "uatweb", "USAID.gov (test copy)", "a test copy of www.usaid.gov", ""),
+        ("oig", "oig", "USAID Office of Inspector General", "the website of USAID's Office of Inspector General", r"|^/(index\.php/)?(search-content|views/ajax)"),
+        ("forums-info", "forums.info", "USAID discussion forums", "USAID's discussion forum server", ""),
+        ("gemini-info", "gemini.info", "USAID Gemini server", "a USAID application server", ""),
+        ("library-info", "library.info", "USAID Library server", "the USAID Library's server", r"|^/uhtbin(/|$)"),
+        ("apps1-info", "apps1.info", "USAID applications server", "a USAID applications server", ""),
+        ("roadmapsuat", "roadmapsuat", "Country Roadmaps (test copy)", "a test copy of USAID's country roadmaps", "")):
+    _d = _host + ".usaid.gov"
+    SITES[_k] = dict(key=_k, name=_name, title=_name + ", Rebuilt", domain=_d, keyroot="gov,usaid," + ",".join(reversed(_host.split("."))) + ")",
+        cut="20250120000000", what="%s (%s)" % (_what, _d),
+        ended_text="The pages shown here are the Wayback Machine's copies of this address, captured before January 20, 2025.",
+        skip_paths=_BIG_SKIP + _extra, keep_query=_BIG_QUERY, scripts="local", storage_hosts=(), strict_pages=True, path_fallback=True,
+        a11y=False, repair_access=True, index_date="December 27, 2026", since="", home="", own_hosts=(_d,), index=[_d + ".cdx.tsv"],
+        extra_hosts=("fonts.googleapis.com", "fonts.gstatic.com", "ajax.googleapis.com", "cdnjs.cloudflare.com", "code.jquery.com", "maxcdn.bootstrapcdn.com", "use.fontawesome.com"),
+        ended=("20250120000000", "its last captured page"), search_path=r"^/(search|site-search)(/|$)", search_once=True,
+        search_inputs=("keys", "search", "search_api_fulltext", "s", "keywords", "query", "q", "searchtext", "SearchableText"), scripts_off=False)
+    SITES[_k]["editions"] = [dict(name="main", prefix="", keyroot=SITES[_k]["keyroot"], hosts=(_d,), cut="20250120000000", which=None, label="", reject=None)]
+
 # these pages' own scripts send the visitor away to the live web
 for _k in ("explorer", "explorerdev", "mrr", "mrrdev", "trainetweb", "trainet-vcs", "action"):
     SITES[_k]["scripts"] = "none"
