@@ -812,5 +812,5 @@ for _k, _v in {
         search_inputs=("keys", "search", "search_api_fulltext", "s", "keywords", "query", "q", "searchtext", "SearchableText"), scripts_off=False)
 
 # these pages' own scripts send the visitor away to the live web
-for _k in ("explorer", "explorerdev", "mrr", "mrrdev", "trainetweb", "trainet-vcs"):
+for _k in ("explorer", "explorerdev", "mrr", "mrrdev", "trainetweb", "trainet-vcs", "action"):
     SITES[_k]["scripts"] = "none"
